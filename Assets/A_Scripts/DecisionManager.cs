@@ -16,6 +16,10 @@ public class DecisionManager : MonoBehaviour
 
     [Header("Yargý Sütunu (Sütun)")]
     [SerializeField] private RectTransform columnRect; // Sütunun RectTransform'u
+    [SerializeField] private Image columnImage; // Sütunun Resmi (SpriteRenderer)
+    [SerializeField] private Sprite columnSprite; // Sütunun Sprite'ý
+    [SerializeField] private Sprite columnSpriteTriggered; // Sütunun tetiklenmiþ Sprite'ý
+    [SerializeField] private Transform shinyEffectTransform; // Sütunun üzerindeki parlak efektin Transform'u
     [SerializeField] private Button columnButton; // Sütunun üzerindeki buton
     [SerializeField] private float columnEnterY = 50f; // Sütunun yukarý çýktýðýnda duracaðý Y konumu
 
@@ -72,7 +76,8 @@ public class DecisionManager : MonoBehaviour
         // Sütunu ekranýn altýna gönder
         columnRect.anchoredPosition = new Vector2(0, -1000f);
         scrollsRoot.SetActive(false);
-
+        columnImage.sprite = columnSprite;
+        shinyEffectTransform.gameObject.SetActive(true);
 
         // Parþömenlerin yerini, ölçeðini ve rengini sýfýrla
         scrollARect.anchoredPosition = scrollAStartPos;
@@ -126,6 +131,10 @@ public class DecisionManager : MonoBehaviour
     public void OnJudgementButtonClick()
     {
         columnButton.gameObject.SetActive(false); // Butonu kapat
+
+        columnImage.sprite = columnSpriteTriggered;
+        shinyEffectTransform.gameObject.SetActive(false);
+
 
         // Parþömen yazýlarýný SO'dan yükle
         //scrollALabel.text = currentSoulData.optionA.lifeLabel;

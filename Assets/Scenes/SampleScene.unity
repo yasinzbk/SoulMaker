@@ -6525,6 +6525,10 @@ MonoBehaviour:
   descriptionTextTarget: {fileID: 785446558}
   descriptionPanel: {fileID: 1882085389}
   columnRect: {fileID: 367175391}
+  columnImage: {fileID: 367175392}
+  columnSprite: {fileID: -3818154072502986479, guid: 4dfd57aca0faaa54f89f72ec8e6d8633, type: 3}
+  columnSpriteTriggered: {fileID: 1218504872301574692, guid: d426d4dd125e37e4eaffa61126f92a2f, type: 3}
+  shinyEffectTransform: {fileID: 630585971}
   columnButton: {fileID: 191600610}
   columnEnterY: 0
   scrollsRoot: {fileID: 239672372}
