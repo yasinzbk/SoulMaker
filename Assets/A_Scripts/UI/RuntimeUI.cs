@@ -10,6 +10,9 @@ public static class RuntimeUI
 {
     // Ana menü butonlarıyla aynı stil: beyaz yazı + siyah dış hat (outline materyali)
     public static readonly Color TextDark = Color.white;
+    // Açık taş görsellerini griye çeker; beyaz yazı okunur
+    public static readonly Color StoneTint = new Color(0.5f, 0.52f, 0.6f);
+    public static readonly Color ButtonTint = new Color(0.62f, 0.64f, 0.72f, 0.85f); // alfa /0.85 ile 1 olur
     public static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
 
     public static Canvas MakeCanvas(string name, int sortOrder, Transform parent = null)
@@ -79,12 +82,15 @@ public static class RuntimeUI
     public static Button MakeButton(Transform parent, string label, Vector2 size, float fontSize, UnityAction onClick)
     {
         var cfg = DemoConfig.Get();
-        var img = MakeImage("Btn_" + label, parent, cfg.buttonSprite, cfg.buttonSprite != null ? Color.white : new Color(0.85f, 0.78f, 0.62f));
+        var img = MakeImage("Btn_" + label, parent, cfg.buttonSprite, cfg.buttonSprite != null ? ButtonTint / 0.85f : new Color(0.5f, 0.5f, 0.5f));
         img.rectTransform.sizeDelta = size;
         var btn = img.gameObject.AddComponent<Button>();
         var colors = btn.colors;
-        colors.highlightedColor = new Color(1f, 0.95f, 0.8f);
-        colors.pressedColor = new Color(0.8f, 0.75f, 0.65f);
+        // görsel rengi ButtonTint/0.85; normalde 0.85 ile çarpılır, üstüne gelince taş biraz açılır
+        colors.normalColor = new Color(0.85f, 0.85f, 0.85f);
+        colors.highlightedColor = Color.white;
+        colors.selectedColor = new Color(0.85f, 0.85f, 0.85f);
+        colors.pressedColor = new Color(0.7f, 0.7f, 0.7f);
         btn.colors = colors;
         if (onClick != null) btn.onClick.AddListener(onClick);
         btn.onClick.AddListener(() => AudioManager.Instance?.PlayClickSound());

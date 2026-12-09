@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Combat Pilot Tarik Watanabe
   soulNameEN: Combat Pilot Tarik Watanabe
-  baseSprite: {fileID: -7582364231757599730, guid: 7ddedc18c90b61541bdd2ec9b5ba073e, type: 3}
+  baseSprite: {fileID: -5806110575277450055, guid: e258383a5088d0a40bee21f038175c8c, type: 3}
   fullBackstory: "Combat Pilot Tarik Watanabe\n\nLakap: (Flieger-Horst 7/204) / Gekitsui-O
     / East-027\n\r\nGe\xE7mi\u015F: \xD6nceki hayat\u0131nda \xFClkesi i\xE7in kendini
     feda etmi\u015F bir sava\u015F pilotu.\n\r\n\xD6l\xFCm \u015Fekli: Kamikaze.\n\r\nSon
@@ -41,17 +41,17 @@ MonoBehaviour:
   - text: "Nagazakili Er Watanabe Tarik, emret komutan\u0131m!"
     textEN: Private Watanabe Tarik of Nagasaki, at your command, sir!
     emotion: 0
-    expression: {fileID: -7582364231757599730, guid: 7ddedc18c90b61541bdd2ec9b5ba073e, type: 3}
+    expression: {fileID: 6336179745806318357, guid: 73e540b682e2cca419e881b70e59f292, type: 3}
     voiceLine: {fileID: 8300000, guid: 68cb86699c3166e4b8c5c454987eb1b0, type: 3}
   - text: "...Ah, eski al\u0131\u015Fkanl\u0131klar, affedersin. "
     textEN: ...Ah, old habits, forgive me.
     emotion: 3
-    expression: {fileID: 7742508237215608095, guid: a9c2eead9f3a93743a1bab2ea3a6f80b, type: 3}
+    expression: {fileID: 7293670404254331572, guid: df1943139d66f924084b33051b5d1123, type: 3}
     voiceLine: {fileID: 8300000, guid: 1564eaf309684254c9d6855c839fca75, type: 3}
   - text: "Reenkarne olmaya geldim, tabii siz nas\u0131l uygun g\xF6r\xFCrseniz efendim."
     textEN: I've come to be reincarnated. However you see fit, sir.
     emotion: 0
-    expression: {fileID: -7582364231757599730, guid: 7ddedc18c90b61541bdd2ec9b5ba073e, type: 3}
+    expression: {fileID: -5806110575277450055, guid: e258383a5088d0a40bee21f038175c8c, type: 3}
     voiceLine: {fileID: 8300000, guid: 34fe11e06b3529a4ba0072c3008f139f, type: 3}
   optionA:
     lifeLabel: 5

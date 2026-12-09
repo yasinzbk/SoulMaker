@@ -26,6 +26,7 @@ public static class DemoSetup
         CreateAtlases();
         ApplyTranslations(false);
         SetupItems();
+        ApplyNewCharacterArt();
         CreateDemoConfig();
         SetupMainMenu();
         SetupGameScene();
@@ -66,6 +67,13 @@ public static class DemoSetup
                 bool character = path.Contains("/Characters/");
                 int max = character ? 1024 : 2048;
                 bool changed = false;
+                if (imp.textureType != TextureImporterType.Sprite)
+                {
+                    imp.textureType = TextureImporterType.Sprite;
+                    imp.spriteImportMode = SpriteImportMode.Single;
+                    imp.alphaIsTransparency = true;
+                    changed = true;
+                }
 
                 var def = imp.GetDefaultPlatformTextureSettings();
                 if (def.maxTextureSize != max || def.textureCompression != TextureImporterCompression.Compressed || !def.crunchedCompression)
@@ -90,7 +98,7 @@ public static class DemoSetup
     static void CreateAtlases()
     {
         Directory.CreateDirectory("Assets/Atlases");
-        foreach (var folder in new[] { "UI", "Characters", "Screen", "Backgrounds", "Items", "Tutorial" })
+        foreach (var folder in new[] { "UI", "Characters", "Screen", "Backgrounds", "Items", "Tutorial", "MainMenuNew" })
         {
             string folderPath = "Assets/Images/" + folder;
             if (!AssetDatabase.IsValidFolder(folderPath)) continue;
@@ -378,6 +386,7 @@ public static class DemoSetup
             rt.localRotation = Quaternion.Euler(0, 0, 8);
             tag.fontStyle = FontStyles.Bold;
         }
+        BuildNewMainMenu(scene, canvas);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
@@ -419,7 +428,7 @@ public static class DemoSetup
         ArrowLabel(scene, "Canvas/BackstoryScreen/SAGAGit/rightARROW", "game.back");
         ArrowLabel(scene, "Canvas/ShopScreen/SOLaGit/leftARROW", "game.back");
         var shopScreen = Find(scene, "Canvas/ShopScreen");
-        var oldTitle = shopScreen != null ? shopScreen.Find("ShopTitle") : null;
+        var oldTitle = shopScreen != null ? (shopScreen.Find("ShopTitle") ?? shopScreen.Find("Card/ShopTitle")) : null;
         if (oldTitle != null) Style(oldTitle.GetComponent<TextMeshProUGUI>(), Color.white);
         if (shopScreen != null && oldTitle == null)
         {
@@ -436,6 +445,7 @@ public static class DemoSetup
         if (soulImg != null) soulImg.anchoredPosition = new Vector2(-30, soulImg.anchoredPosition.y);
 
         LayoutBackstory(scene);
+        LayoutShop(scene);
 
         // Sol üst kristal sayacı: parşömen yerine şeffaf panel (diyalog parşömeninin üstünde kağıt üstüne kağıt duruyordu)
         var hud = Find(scene, "Canvas/IyilikCoin/Image");
@@ -452,6 +462,120 @@ public static class DemoSetup
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    // ---------------- Drive'daki yeni çizimler ----------------
+    static Sprite NewArt(string file)
+    {
+        var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Images/" + file);
+        if (sp == null) Debug.LogWarning("[DemoSetup] Yeni çizim bulunamadı: " + file);
+        return sp;
+    }
+
+    // Başmelek, Watanabe ve Kuro'nun Temmuz çizimleri (ifade -> diyalog satırı eşlemesi elle seçildi)
+    static void ApplyNewCharacterArt()
+    {
+        void Apply(string soulAsset, string baseFile, params string[] lineFiles)
+        {
+            var soul = AssetDatabase.LoadAssetAtPath<SoulData>("Assets/Data_Souls/" + soulAsset + ".asset");
+            if (soul == null) { Debug.LogWarning("[DemoSetup] Ruh yok: " + soulAsset); return; }
+            var b = NewArt("Characters/Yeni/" + baseFile + ".png");
+            if (b != null) soul.baseSprite = b;
+            for (int i = 0; i < lineFiles.Length && i < soul.dialogueLines.Count; i++)
+            {
+                var sp = NewArt("Characters/Yeni/" + lineFiles[i] + ".png");
+                if (sp != null) soul.dialogueLines[i].expression = sp;
+            }
+            EditorUtility.SetDirty(soul);
+        }
+        // 001 kızgın/bağıran, 002 sinirli, 003 şaşkın, 004 neşeli, 005 sakin
+        Apply("BasMelek", "Basmelek005", "Basmelek004", "Basmelek005", "Basmelek003", "Basmelek005", "Basmelek001", "Basmelek004");
+        // 001 kızgın, 002 konuşuyor, 003 nötr, 004 mahcup
+        Apply("Asker", "Watanabe003", "Watanabe002", "Watanabe004", "Watanabe003");
+        // 01 şaşkın, 02 kızgın, 03 üzgün
+        Apply("Kuro", "Kuro01", "Kuro02", "Kuro03");
+    }
+
+    // Drive'daki "Giriş ekranı" katmanları (1920x1080 içindeki yerleriyle). Eski logo ve taş butonlar gizlenir.
+    static void BuildNewMainMenu(UnityEngine.SceneManagement.Scene scene, Transform canvas)
+    {
+        if (canvas == null) return;
+        var logo = Find(scene, "Canvas/Logo"); if (logo != null) logo.gameObject.SetActive(false);
+        var oldButtons = Find(scene, "Canvas/Butonlar"); if (oldButtons != null) oldButtons.gameObject.SetActive(false);
+        var old = canvas.Find("NewMenu"); if (old != null) Object.DestroyImmediate(old.gameObject);
+
+        var root = new GameObject("NewMenu", typeof(RectTransform)).GetComponent<RectTransform>();
+        root.SetParent(canvas, false);
+        root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
+
+        Image Layer(string name, string file, float x, float y, float w, float h)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(root, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(x + w / 2f - 960f, 540f - (y + h / 2f));
+            var img = go.GetComponent<Image>();
+            img.sprite = NewArt("MainMenuNew/" + file + ".png");
+            img.preserveAspect = true;
+            return img;
+        }
+
+        // Logo ve taş butonlar ekranın ortasına (çizimde sağdaydılar)
+        const float Shift = -504f;
+        Layer("Isim", "Menu_Isim", 1091 + Shift, 13, 747, 514).raycastTarget = false;
+        Layer("StudioLogo", "Menu_Logo", 1670, 875, 250, 205).raycastTarget = false;
+
+        var menu = Object.FindAnyObjectByType<MainMenu>();
+        Button StoneButton(string name, string file, float x, float y, float w, float h, string key, UnityEngine.Events.UnityAction action)
+        {
+            var img = Layer(name, file, x, y, w, h);
+            img.raycastTarget = false;
+            // tıklama alanı sadece taş kısım (parıltı hariç)
+            var hit = new GameObject("Hit", typeof(RectTransform), typeof(Image));
+            hit.transform.SetParent(img.transform, false);
+            var hrt = (RectTransform)hit.transform;
+            hrt.anchorMin = new Vector2(78f / w, 1f - 224f / h); hrt.anchorMax = new Vector2(690f / w, 1f - 50f / h);
+            hrt.offsetMin = hrt.offsetMax = Vector2.zero;
+            var himg = hit.GetComponent<Image>(); himg.color = new Color(1, 1, 1, 0);
+            var btn = img.gameObject.AddComponent<Button>();
+            btn.targetGraphic = himg;
+            btn.transition = Selectable.Transition.None;
+            if (action != null) UnityEditor.Events.UnityEventTools.AddPersistentListener(btn.onClick, action);
+            img.gameObject.AddComponent<ButtonSoundHelper>();
+            img.gameObject.AddComponent<MenuHover>();
+            // İngilizcede yazısız taş + etiket
+            var sw = img.gameObject.AddComponent<MenuStoneLabel>();
+            sw.turkish = NewArt("MainMenuNew/" + file + ".png");
+            sw.blank = NewArt("MainMenuNew/" + file + "_Bos.png");
+            var label = MakeLabel(img.transform, "Label", key, 96, new Color(0.36f, 0.35f, 0.22f));
+            label.fontSharedMaterial = label.font.material; // taşa oyulmuş gibi: dış hat yok
+            label.fontStyle = FontStyles.Bold | FontStyles.Italic;
+            var lrt = (RectTransform)label.transform;
+            lrt.anchorMin = new Vector2(78f / w, 1f - 224f / h); lrt.anchorMax = new Vector2(552f / w, 1f - 66f / h);
+            lrt.offsetMin = new Vector2(20, 10); lrt.offsetMax = new Vector2(-20, -10);
+            label.enableAutoSizing = true; label.fontSizeMin = 40; label.fontSizeMax = 96;
+            sw.label = label;
+            return btn;
+        }
+        StoneButton("Giris", "Menu_Giris", 1114 + Shift, 435, 770, 371, "menu.play", menu != null ? menu.PlayGame : null);
+        StoneButton("Cikis", "Menu_Cikis", 1103 + Shift, 714, 774, 366, "menu.quit", menu != null ? menu.QuitGame : null);
+
+        var gear = Layer("Ayarlar", "Menu_Ayarlar", 1745, 0, 175, 168);
+        gear.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;
+        gear.gameObject.AddComponent<ButtonSoundHelper>();
+        gear.gameObject.AddComponent<MenuHover>().hoverScale = 1.12f;
+        gear.gameObject.AddComponent<MainMenuSettingsButton>();
+
+        // DEMO etiketi yeni logonun altına
+        var tag = canvas.Find("DemoTag") as RectTransform;
+        if (tag != null)
+        {
+            tag.SetAsLastSibling();
+            tag.anchorMin = tag.anchorMax = new Vector2(0.5f, 0.5f);
+            tag.anchoredPosition = new Vector2(640 + Shift, 130);
+        }
     }
 
     const string OutlineMat = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat";
@@ -493,17 +617,35 @@ public static class DemoSetup
         Transform F(string n) => Find(scene, "Canvas/BackstoryScreen/" + n) ?? Find(scene, "Canvas/BackstoryScreen/Card/" + n);
 
         // Portre: sol üstteki küçük altın çerçevenin içi
+        // Portre: Drive'daki dikey çerçevenin (Backgroung003.1) içini doldurur, taşan kısım maskelenir
         var icon = F("IconSoul");
-        Fit(icon, 356, 200, 534, 356);
-        if (icon != null) icon.GetComponent<Image>().preserveAspect = true;
+        if (icon != null)
+        {
+            var mask = card.Find("PortraitMask") as RectTransform;
+            if (mask == null)
+            {
+                mask = new GameObject("PortraitMask", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+                mask.SetParent(card, false);
+            }
+            Fit(mask, 343, 193, 525, 480);
+            mask.SetSiblingIndex(icon.GetSiblingIndex());
+            var irt = (RectTransform)icon;
+            irt.SetParent(mask, false);
+            irt.localRotation = Quaternion.identity; irt.localScale = Vector3.one;
+            var img = icon.GetComponent<Image>();
+            img.preserveAspect = false;
+            if (icon.GetComponent<PortraitCover>() == null) icon.gameObject.AddComponent<PortraitCover>();
+            EditorUtility.SetDirty(icon.gameObject);
+        }
 
         // İsim: kıvrımlı çubuğun üstü
         var name = F("NameOfSoul");
-        Fit(name, 560, 140, 985, 255);
+        Fit(name, 575, 158, 975, 240);
         if (name != null)
         {
             var t = name.GetComponent<TextMeshProUGUI>();
-            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 52;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 44;
             t.alignment = TextAlignmentOptions.Bottom;
             t.margin = Vector4.zero;
             EditorUtility.SetDirty(t);
@@ -511,14 +653,15 @@ public static class DemoSetup
 
         // Geçmiş metni: çubuğun altı
         var detail = F("SoulDetailText");
-        Fit(detail, 565, 285, 1000, 690);
+        Fit(detail, 575, 305, 1000, 650);
         if (detail != null)
         {
             var t = detail.GetComponent<TextMeshProUGUI>();
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 30;
             t.alignment = TextAlignmentOptions.TopLeft;
             t.margin = Vector4.zero;
-            t.overflowMode = TextOverflowModes.Overflow;
+            t.fontSizeMin = 12;
+            t.overflowMode = TextOverflowModes.Truncate;
             EditorUtility.SetDirty(t);
         }
 
@@ -527,7 +670,7 @@ public static class DemoSetup
         var crystal = F("CrystalIcon") ?? Find(scene, "Canvas/BackstoryScreen/Card/Image/CrystalIcon");
         if (scroll != null && crystal != null)
         {
-            Fit(scroll, 325, 595, 545, 740);
+            Fit(scroll, 395, 585, 535, 662); // çerçevenin altı, sol sütunun içinde, duvar taşlarının üstünde
             var img = scroll.GetComponent<Image>();
             img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             img.type = Image.Type.Sliced;
@@ -539,7 +682,7 @@ public static class DemoSetup
             var crt = (RectTransform)crystal;
             crt.SetParent(scroll, true);
             crt.localRotation = Quaternion.identity; crt.localScale = Vector3.one;
-            crt.anchorMin = new Vector2(0.06f, 0.1f); crt.anchorMax = new Vector2(0.42f, 0.9f);
+            crt.anchorMin = new Vector2(0.06f, 0.12f); crt.anchorMax = new Vector2(0.4f, 0.88f);
             crt.offsetMin = crt.offsetMax = Vector2.zero;
             crystal.GetComponent<Image>().preserveAspect = true;
             EditorUtility.SetDirty(crt);
@@ -549,13 +692,83 @@ public static class DemoSetup
             {
                 count.SetParent(scroll, true);
                 count.localRotation = Quaternion.identity; count.localScale = Vector3.one;
-                count.anchorMin = new Vector2(0.42f, 0f); count.anchorMax = new Vector2(0.96f, 1f);
+                count.anchorMin = new Vector2(0.42f, 0.08f); count.anchorMax = new Vector2(0.94f, 0.92f);
                 count.offsetMin = count.offsetMax = Vector2.zero;
                 var t = count.GetComponent<TextMeshProUGUI>();
-                t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 96;
+                t.enableAutoSizing = true; t.fontSizeMin = 20; t.fontSizeMax = 54;
                 t.alignment = TextAlignmentOptions.Center;
                 t.margin = Vector4.zero;
                 Style(t, new Color(0.55f, 0.82f, 1f));
+            }
+        }
+    }
+
+    // Market: kimlik ekranının çerçeveli arka planı yerine Drive'daki boş Background03; ürünler gri ekranın içinde
+    static void LayoutShop(UnityEngine.SceneManagement.Scene scene)
+    {
+        var card = Find(scene, "Canvas/ShopScreen/Card") as RectTransform;
+        if (card == null) { Debug.LogWarning("[DemoSetup] Market kartı bulunamadı"); return; }
+        var cardImg = card.GetComponent<Image>();
+        var bg = NewArt("Backgrounds/Background03_Market.png");
+        if (cardImg != null) { if (bg != null) cardImg.sprite = bg; cardImg.preserveAspect = false; EditorUtility.SetDirty(cardImg); }
+
+        void Fit(Transform t, float l, float top, float r, float bottom)
+        {
+            if (t == null) return;
+            var rt = (RectTransform)t;
+            rt.SetParent(card, false);
+            rt.localRotation = Quaternion.identity; rt.localScale = Vector3.one;
+            rt.anchorMin = new Vector2(l / 1600f, 1f - bottom / 900f);
+            rt.anchorMax = new Vector2(r / 1600f, 1f - top / 900f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            EditorUtility.SetDirty(rt);
+        }
+        Transform F(string n) => Find(scene, "Canvas/ShopScreen/" + n) ?? Find(scene, "Canvas/ShopScreen/Card/" + n);
+
+        // Başlık: gri ekranın üst kısmı
+        var title = F("ShopTitle");
+        Fit(title, 500, 150, 1100, 245);
+        if (title != null)
+        {
+            var t = title.GetComponent<TextMeshProUGUI>();
+            t.enableAutoSizing = true; t.fontSizeMin = 40; t.fontSizeMax = 80;
+            t.alignment = TextAlignmentOptions.Center;
+            EditorUtility.SetDirty(t);
+        }
+
+        // Ürünler: başlığın altında, üç parşömen eşit aralıklı
+        var slots = F("ShopSlotlari");
+        Fit(slots, 330, 255, 1270, 690);
+        if (slots != null)
+        {
+            var hl = slots.GetComponent<HorizontalLayoutGroup>();
+            if (hl != null)
+            {
+                hl.childAlignment = TextAnchor.MiddleCenter;
+                hl.spacing = 90;
+                hl.padding = new RectOffset(0, 0, 40, 0); // SATILDI yazısına üstte yer
+                hl.childControlWidth = hl.childControlHeight = false;
+                hl.childForceExpandWidth = hl.childForceExpandHeight = false;
+                EditorUtility.SetDirty(hl);
+            }
+            // sahnedeki HorizontalLayoutGroup kapalı: konumları doğrudan ver
+            if (hl != null) hl.enabled = false;
+            int idx = 0, n = slots.childCount;
+            foreach (Transform slot in slots)
+            {
+                var srt = (RectTransform)slot;
+                srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0.5f, 0.5f);
+                srt.anchoredPosition = new Vector2((idx - (n - 1) / 2f) * 380f, -10f);
+                idx++;
+                srt.sizeDelta = new Vector2(278, 358);
+                var sold = slot.Find("Text (TMP)") as RectTransform;
+                if (sold != null) { sold.anchoredPosition = new Vector2(0, 200); Style(sold.GetComponent<TextMeshProUGUI>(), new Color(1f, 0.85f, 0.4f)); }
+                var icon = slot.Find("EsyaResmi") as RectTransform;
+                if (icon != null) icon.anchoredPosition = new Vector2(-8, 40);
+                var b = slot.Find("Button") as RectTransform;
+                if (b != null) b.anchoredPosition = new Vector2(-8, -100);
             }
         }
     }

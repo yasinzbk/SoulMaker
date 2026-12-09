@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Kurourushi
   soulNameEN: Kurourushi
-  baseSprite: {fileID: 473940425889380243, guid: e56e282a722804d4a8570dcd86a682a9, type: 3}
+  baseSprite: {fileID: -5135300474262425947, guid: 90434d793efbae7438573d62dfd3877b, type: 3}
   fullBackstory: "Ge\xE7mi\u015F: \xD6nceki hayat\u0131nda terk edilmi\u015F bir
     apartmanda ya\u015Fayan b\xF6cek.\n\r\n\xD6l\xFCm \u015Fekli: Ya\u015Fl\u0131l\u0131ktan.\n\r\nSon
     s\xF6z\xFC: \"Wih\xF6mm Wih\xF6mm\""
@@ -25,12 +25,12 @@ MonoBehaviour:
   - text: 'Wiikkk, wik wiikk wik wikk wiiikkk wiwik. '
     textEN: Wiikkk, wik wiikk wik wikk wiiikkk wiwik.
     emotion: 2
-    expression: {fileID: 6503322928917484476, guid: fd9e63c5172a30443b009c0078d94076, type: 3}
+    expression: {fileID: -4387435075512874313, guid: a0d3b90aff7fa3b4bb8d5b16425ce3e5, type: 3}
     voiceLine: {fileID: 8300000, guid: 5b41ebbb94046334ca8a1d4afaa6ecec, type: 3}
   - text: Wikkiwik wiwi wiwiwik wikkk, wiwik wiik wiwik.
     textEN: Wikkiwik wiwi wiwiwik wikkk, wiwik wiik wiwik.
     emotion: 1
-    expression: {fileID: -9094450571771943257, guid: c6d096b1f170d7149b319004c09526f2, type: 3}
+    expression: {fileID: 5019897953201608061, guid: fb7d93df1205e574a94cc0c63c040c9f, type: 3}
     voiceLine: {fileID: 8300000, guid: bbbda8ae98934724b82e92a789fba05c, type: 3}
   optionA:
     lifeLabel: 1

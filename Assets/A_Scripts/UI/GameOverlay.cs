@@ -69,6 +69,8 @@ public class GameOverlay : MonoBehaviour
         flow = FindAnyObjectByType<GameFlowManager>();
         if (flow != null) flow.OnInventoryChanged += RefreshHotbar;
         hotbarRoot.gameObject.SetActive(InGame);
+        // Ana menüde çizili dişli butonu kullanılıyor (MainMenuSettingsButton), kendi butonumuzu gizle
+        settingsButton.gameObject.SetActive(FindAnyObjectByType<MainMenuSettingsButton>() == null);
         RefreshHotbar();
         EnsureEventSystem();
         RefreshTexts();
@@ -104,6 +106,11 @@ public class GameOverlay : MonoBehaviour
     }
 
     // =============== PUBLIC API ===============
+    public static void OpenSettingsPanel()
+    {
+        if (instance != null && !instance.settingsRoot.gameObject.activeSelf) instance.OpenSettings();
+    }
+
     public static void ShowHint(string text, float seconds)
     {
         if (instance == null) return;
@@ -137,7 +144,7 @@ public class GameOverlay : MonoBehaviour
 
         // --- Hotbar (sol alt) ---
         hotbarRoot = RuntimeUI.MakeRect("Hotbar", canvas.transform);
-        RuntimeUI.Place(hotbarRoot, new Vector2(0, 0), new Vector2(330, 70), new Vector2(HotbarSlots * 84 + 12, 96));
+        RuntimeUI.Place(hotbarRoot, new Vector2(0, 0), new Vector2(580, 70), new Vector2(HotbarSlots * 84 + 12, 96));
         var hbBg = hotbarRoot.gameObject.AddComponent<Image>();
         hbBg.color = new Color(0, 0, 0, 0.45f);
         var hl = hotbarRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -182,7 +189,7 @@ public class GameOverlay : MonoBehaviour
         var dim = settingsRoot.gameObject.AddComponent<Image>();
         dim.color = RuntimeUI.Dim;
 
-        var panelImg = RuntimeUI.MakeImage("Panel", settingsRoot, cfg.panelSprite, cfg.panelSprite != null ? Color.white : new Color(0.93f, 0.87f, 0.74f));
+        var panelImg = RuntimeUI.MakeImage("Panel", settingsRoot, cfg.panelSprite, cfg.panelSprite != null ? RuntimeUI.StoneTint : new Color(0.45f, 0.45f, 0.45f));
         settingsPanel = panelImg.rectTransform;
         RuntimeUI.Place(settingsPanel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100, 900));
 
@@ -207,16 +214,17 @@ public class GameOverlay : MonoBehaviour
 
         // Alt butonlar
         var row = RuntimeUI.MakeRect("Buttons", settingsPanel);
-        RuntimeUI.Place(row, new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(1000, 90));
+        // tablet görselinin sol kenarı kalın: görsel merkez ~25 birim sağda
+        RuntimeUI.Place(row, new Vector2(0.5f, 0), new Vector2(25, 110), new Vector2(900, 90));
         var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-        hl.spacing = 14; hl.childAlignment = TextAnchor.MiddleCenter;
+        hl.spacing = 18; hl.childAlignment = TextAnchor.MiddleCenter;
         hl.childForceExpandWidth = hl.childForceExpandHeight = false;
         hl.childControlWidth = hl.childControlHeight = false;
 
-        resumeButton = RuntimeUI.MakeButton(row, "", new Vector2(205, 76), 32, () => ToggleSettings());
-        howToButton = RuntimeUI.MakeButton(row, "", new Vector2(205, 76), 32, () => { CloseSettings(); OpenTutorial(null); });
-        mainMenuButton = RuntimeUI.MakeButton(row, "", new Vector2(205, 76), 32, GoToMainMenu);
-        quitButton = RuntimeUI.MakeButton(row, "", new Vector2(205, 76), 32, () => { PlayerPrefs.Save(); Application.Quit(); });
+        resumeButton = RuntimeUI.MakeButton(row, "", new Vector2(200, 76), 32, () => ToggleSettings());
+        howToButton = RuntimeUI.MakeButton(row, "", new Vector2(200, 76), 32, () => { CloseSettings(); OpenTutorial(null); });
+        mainMenuButton = RuntimeUI.MakeButton(row, "", new Vector2(200, 76), 32, GoToMainMenu);
+        quitButton = RuntimeUI.MakeButton(row, "", new Vector2(200, 76), 32, () => { PlayerPrefs.Save(); Application.Quit(); });
 
         settingsRoot.gameObject.SetActive(false);
     }
@@ -250,7 +258,7 @@ public class GameOverlay : MonoBehaviour
         RuntimeUI.Stretch(tutorialRoot);
         tutorialRoot.gameObject.AddComponent<Image>().color = RuntimeUI.Dim;
 
-        var panel = RuntimeUI.MakeImage("Panel", tutorialRoot, cfg.panelSprite, cfg.panelSprite != null ? Color.white : new Color(0.93f, 0.87f, 0.74f)).rectTransform;
+        var panel = RuntimeUI.MakeImage("Panel", tutorialRoot, cfg.panelSprite, cfg.panelSprite != null ? RuntimeUI.StoneTint : new Color(0.45f, 0.45f, 0.45f)).rectTransform;
         RuntimeUI.Place(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 860));
 
         tutTitle = RuntimeUI.MakeText("Title", panel, "", 60);
