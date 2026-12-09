@@ -12,8 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 901d9a0668289eb45805bfed228e1cb2, type: 3}
   m_Name: ITEM 2
   m_EditorClassIdentifier: Assembly-CSharp::ShopItemData
-  itemName: Deneme2
-  itemDescription: lkhkjklkl
-  price: 23
-  itemIcon: {fileID: -6636506735653812305, guid: c0611cdd02df18d408338a197fe83518, type: 3}
-  type: 0
+  itemName: "Merhamet Muskas\u0131"
+  itemNameEN: Amulet of Mercy
+  itemDescription: "Bir sonraki b\xFCt\xE7e a\u015F\u0131m\u0131nda kasandan kristal
+    gitmez. Tek kullan\u0131ml\u0131k."
+  itemDescriptionEN: The next time a life goes over budget, your vault loses nothing.
+    Single use.
+  price: 3
+  itemIcon: {fileID: 3626857642923570000, guid: 03f924f8a6b84984f96946a86220c0f8, type: 3}
+  type: 1
+  effect: 2

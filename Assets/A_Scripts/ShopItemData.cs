@@ -1,17 +1,29 @@
 using UnityEngine;
 
-// Ýleride eþyanýn ne iþe yarayacaðýný belirlemek için bir kategori (Enum) ekliyoruz
+// EÅŸyanÄ±n kategorisi
 public enum ItemType { Cosmetic, Buff, Story }
+
+// EÅŸyanÄ±n oyuna etkisi (GameFlowManager / DecisionManager okur)
+public enum ItemEffect
+{
+    None,
+    SeerGlasses,   // Tabletlerdeki maliyet, ruhun bÃ¼tÃ§esine gÃ¶re yeÅŸil/kÄ±rmÄ±zÄ± gÃ¶rÃ¼nÃ¼r
+    MercyAmulet,   // Bir sonraki "BÃ¼tÃ§e Yetersiz" cezasÄ±nÄ± siler (tek kullanÄ±mlÄ±k)
+    GoldenScales   // BaÅŸarÄ±lÄ± eÅŸleÅŸme Ã¶dÃ¼lÃ¼ +1 yerine +2 olur
+}
 
 [CreateAssetMenu(fileName = "NewShopItem", menuName = "Game/Shop Item")]
 public class ShopItemData : ScriptableObject
 {
     public string itemName;
+    public string itemNameEN;
     [TextArea(3, 5)] public string itemDescription;
+    [TextArea(3, 5)] public string itemDescriptionEN;
     public int price;
     public Sprite itemIcon;
     public ItemType type;
+    public ItemEffect effect;
 
-    // Ýleride "Ruhun geçmiþini gösterir", "Eksi puaný azaltýr" gibi 
-    // özel efektleri yönetmek için buraya yeni deðiþkenler ekleyeceðiz.
+    public string DisplayName => Loc.Pick(itemName, itemNameEN);
+    public string Description => Loc.Pick(itemDescription, itemDescriptionEN);
 }

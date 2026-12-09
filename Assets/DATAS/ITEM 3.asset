@@ -12,8 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 901d9a0668289eb45805bfed228e1cb2, type: 3}
   m_Name: ITEM 3
   m_EditorClassIdentifier: Assembly-CSharp::ShopItemData
-  itemName: Deneme3
-  itemDescription: cvcvccv
-  price: 44
-  itemIcon: {fileID: 6604339808490387203, guid: 962c30e094dd98949a148397f384daa3, type: 3}
-  type: 0
+  itemName: "Alt\u0131n Terazi"
+  itemNameEN: Golden Scales
+  itemDescription: "Ba\u015Far\u0131l\u0131 e\u015Fle\u015Fmelerde \xF6d\xFCl\xFCn
+    1 yerine 2 kristal olur."
+  itemDescriptionEN: Good matches pay a bonus of 2 crystals instead of 1.
+  price: 6
+  itemIcon: {fileID: 6921652789733946322, guid: 814a633a7013dc64a91c190be8d416f5, type: 3}
+  type: 1
+  effect: 3

@@ -13,53 +13,78 @@ MonoBehaviour:
   m_Name: Leopar
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Prens Rawfield
+  soulNameEN: Prince Rawfield
   baseSprite: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
   fullBackstory: "Lakap: Kay\u0131p Hanedan\u0131n Son Varisi / Beneklilerin H\xFCk\xFCmdar\u0131\n\r\nGe\xE7mi\u015F:
     \xD6nceki hayat\u0131nda leoparlar \xFCzerinde h\xFCk\xFCm s\xFCren bir prensti
     ve taht\u0131n son varisiydi.\n\r\n\xD6l\xFCm \u015Fekli: Hayvan krall\u0131\u011F\u0131nda
     bir sava\u015Fta \xF6ld\xFC.\n\r\nSon s\xF6z\xFC: \"ROOOAARRRR, SEN\u0130 HA\u0130N
     P\u0130\xC7!\""
+  fullBackstoryEN: 'Aliases: Last Heir of the Lost Dynasty / Ruler of the Spotted
+
+
+    Past:
+    In his previous life he was a prince who reigned over the leopards, and the last
+    heir to the throne.
+
+
+    Cause of death: Died in a war in the animal kingdom.
+
+
+    Last
+    words: "ROOOAARRRR, YOU TRAITOROUS BASTARD!"'
   soulCoins: 12
   dialogueLines:
   - text: Sen... bir memur musun?
+    textEN: You... are you some kind of clerk?
     emotion: 0
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: 1808f86ac8461fb4681d9b6e8a40f1cb, type: 3}
   - text: "burnunu \xE7eker) Anl\u0131yorum, bizim gibi bir fani de\u011Filsin yani."
+    textEN: (sniffs) I see, so you're not a mortal like us.
     emotion: 3
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: 2df7be2112fe6db4fbe47e54bae8da80, type: 3}
   - text: "Daha \xF6nce hi\xE7 kadim yarg\u0131\xE7 g\xF6rmemi\u015Ftim\u2026"
+    textEN: "I've never seen an Ancient Judge before\u2026"
     emotion: 3
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: 4ebb3538640a448429128e121aaa9aec, type: 3}
   - text: "Hmm, bu arada bu diyarda koku duyumu bozan bir g\xFC\xE7 var."
+    textEN: Hmm, by the way, there's a power in this realm that dulls my sense of
+      smell.
     emotion: 4
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: 3ad14c8b7d15db54f82629be890ed8e7, type: 3}
   - text: "Az \xF6nce seni koklad\u0131\u011F\u0131mda daha farkl\u0131 kokuyordun..."
+    textEN: When I sniffed you a moment ago, you smelled different...
     emotion: 0
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: 05c52f7a415dad04e88dfc44319bc32b, type: 3}
   - text: "Yoksa bu, siz \xF6l\xFCms\xFCzlere \xF6zel bir yetenek mi?"
+    textEN: Or is that an ability only you immortals have?
     emotion: 0
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: 1a3c228df74dbc347a578074646f1d8d, type: 3}
   - text: " Neyse, buraya bir kez daha do\u011Fmaya geldim."
+    textEN: Anyway, I came here to be born once more.
     emotion: 0
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: b003526004bcc934a888212676cefbd1, type: 3}
   - text: "K\xFCllerimden... yeniden do\u011Fmaya."
+    textEN: To rise... from my ashes.
     emotion: 0
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 8300000, guid: 2f57bcfe489117d4db8afc5f6761b1e8, type: 3}
   - text: "Bana yolu g\xF6ster, Yarg\u0131\xE7."
+    textEN: Show me the way, Judge.
     emotion: 0
     expression: {fileID: 7725894956269620233, guid: b04cc4c54db87bc46b2e23a642037a0f, type: 3}
     voiceLine: {fileID: 0}
   optionA:
     lifeLabel: 12
     lifeDescription: "Onu bir Battle Beast olarak yeniden canland\u0131r "
+    lifeDescriptionEN: Revive him as a Battle Beast
     coinCost: 12
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -67,10 +92,13 @@ MonoBehaviour:
     endingText: "Bulundu\u011Fu evrende ona denk bir varl\u0131k kalmayana kadar
       katleder en sonunda b\xFCt\xFCn bir evrende tek kal\u0131r ve kendi hayat\u0131na
       son verir\u2026"
+    endingTextEN: "He slaughters everything until nothing in his universe can match
+      him, ends up alone in an entire universe, and finally takes his own life\u2026"
   optionB:
     lifeLabel: 12
     lifeDescription: "Onu s\u0131radan insan d\xFCnyas\u0131nda Avrupa vatanda\u015F\u0131
       olarak yeniden canland\u0131r"
+    lifeDescriptionEN: Revive him as a European citizen in the ordinary human world
     coinCost: 12
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -86,3 +114,12 @@ MonoBehaviour:
       onu ya\u015Fl\u0131 bir buna\u011Fa \xE7evirmi\u015F, huysuz emekli dedenin
       teki yapm\u0131\u015Ft\u0131r. \xC7evresinde kimse kalmaz ve 84 ya\u015F\u0131nda
       tek ba\u015F\u0131na hayata g\xF6zlerini yumar."
+    endingTextEN: He is reborn as a boy in Italy and takes an interest in politics
+      at a young age. He studies law at university and goes straight into politics
+      after graduating. He deliberately stays in the opposition and never tries to
+      become president; he believes that cornering the government from the opposition
+      will be more fun than being president. But curiosity gets the better of him,
+      he rises in the elections and comes to power. He runs the country until he
+      is 60 and keeps it in good shape; yet the weight of the job turns him into
+      a senile old man, a grumpy retired grandpa. No one is left around him, and
+      he closes his eyes alone at the age of 84.

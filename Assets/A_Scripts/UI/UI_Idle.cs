@@ -54,7 +54,7 @@ public class UIInteractiveAnimation : MonoBehaviour, IPointerEnterHandler, IPoin
         // --- Floating ---
         if (useFloating)
         {
-            idleSequence.Join(rectTransform.DOAnchorPosY(initialPos.y + floatingAmount, idleDuration)
+            idleSequence.Join(rectTransform.DOAnchorPosY(initialPos.y + floatingAmount * UIMotion.Factor, idleDuration)
                 .SetEase(idleEaseType)
                 .SetLoops(-1, LoopType.Yoyo));
         }
@@ -63,7 +63,7 @@ public class UIInteractiveAnimation : MonoBehaviour, IPointerEnterHandler, IPoin
         if (useScaling)
         {
             // Idle scale'i mevcut scale üzerinden değil, ilk scale üzerinden hesapla
-            idleSequence.Join(transform.DOScale(initialScale * idleScaleAmount, idleDuration)
+            idleSequence.Join(transform.DOScale(initialScale * (1f + (idleScaleAmount - 1f) * UIMotion.Factor), idleDuration)
                 .SetEase(idleEaseType)
                 .SetLoops(-1, LoopType.Yoyo));
         }
@@ -71,7 +71,7 @@ public class UIInteractiveAnimation : MonoBehaviour, IPointerEnterHandler, IPoin
         // --- Rotation ---
         if (useRotation)
         {
-            idleSequence.Join(transform.DORotate(new Vector3(0, 0, rotationAngle), idleDuration)
+            idleSequence.Join(transform.DORotate(new Vector3(0, 0, rotationAngle * UIMotion.Factor), idleDuration)
                 .SetEase(idleEaseType)
                 .SetLoops(-1, LoopType.Yoyo));
         }
@@ -101,7 +101,7 @@ public class UIInteractiveAnimation : MonoBehaviour, IPointerEnterHandler, IPoin
         hoverTween?.Kill();
 
         // 2. Eski haline (idle başlangıcına) geri dön ve Idle'ı devam ettir
-        hoverTween = transform.DOScale(initialScale * (useScaling ? idleScaleAmount : 1f), hoverDuration)
+        hoverTween = transform.DOScale(initialScale * (useScaling ? 1f + (idleScaleAmount - 1f) * UIMotion.Factor : 1f), hoverDuration)
             .SetEase(Ease.OutSine)
             .OnComplete(() =>
             {

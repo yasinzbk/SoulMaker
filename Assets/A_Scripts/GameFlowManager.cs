@@ -5,17 +5,18 @@ using TMPro;
 
 public class GameFlowManager : MonoBehaviour
 {
-    [Header("HUD (Oyun Ýçi Ekran)")]
-    public TextMeshProUGUI hudCoinText; // Sol ustte veya sag ustte duracak para metni
+    [Header("HUD (Oyun Ä°Ã§i Ekran)")]
+    public TextMeshProUGUI hudCoinText; // Sol Ã¼stte duracak para metni
 
-    [Header("Geliþ Sýrasý")]
-    public List<SoulData> initialSouls; // Oyun basinda hazir olanlar
-    private List<SoulData> activeQueue = new List<SoulData>(); // O gun gelecekler
+    [Header("GeliÅŸ SÄ±rasÄ±")]
+    public List<SoulData> initialSouls; // Oyun baÅŸÄ±nda hazÄ±r olanlar
+    private List<SoulData> activeQueue = new List<SoulData>(); // O gÃ¼n gelecekler
     private Dictionary<int, List<SoulData>> futureSouls = new Dictionary<int, List<SoulData>>();
 
     [Header("Ekonomi")]
     public int totalPlayerCoins = 0;
     private int dailyEarnings = 0;
+    private int dailyGross = 0; // GÃ¼nlÃ¼k maaÅŸ (alÄ±ÅŸveriÅŸten baÄŸÄ±msÄ±z)
     private List<string> dailyReports = new List<string>();
 
     public int currentDay = 1;
@@ -24,121 +25,121 @@ public class GameFlowManager : MonoBehaviour
 
     public List<SoulResult> allPickedResults = new List<SoulResult>();
 
+    // ---- DÃ¼kkan eÅŸyalarÄ±nÄ±n etkileri ----
+    private readonly HashSet<ItemEffect> ownedEffects = new HashSet<ItemEffect>();
+    private int mercyCharges = 0;
+    public readonly List<ShopItemData> OwnedItems = new List<ShopItemData>();
+    public event System.Action OnInventoryChanged;
+
+    public bool HasEffect(ItemEffect e) => ownedEffects.Contains(e);
+    public bool IsOwned(ShopItemData item) => item != null && item.effect != ItemEffect.None && ownedEffects.Contains(item.effect);
+
+    // Åžu an harcanabilir para (kasa + bugÃ¼nkÃ¼ kazanÃ§)
+    public int AvailableCoins => totalPlayerCoins + dailyEarnings;
+
     void Start()
     {
-        UpdateHUD(); // Oyun baslarken parayi yazdir
+        UpdateHUD();
         activeQueue.AddRange(initialSouls.Take(SOULS_PER_DAY));
         StartDay();
     }
 
     public void ProcessDecision(SoulData soul, ChoiceLife choice)
     {
-        // ... ekonomi hesaplamalari
-
-        int gain = 0;
-        string reportEntry = "";
+        int gain;
+        string reportEntry;
+        string name = soul.DisplayName;
 
         if (soul.soulCoins >= choice.coinCost)
         {
-            gain = (soul.soulCoins - choice.coinCost);
-            int reward = 1; // Her baþarýlý seçim için 1 ödül verelim
-            // Basarili durumu yesil yazdiralim
-            reportEntry = $"<color=green>{soul.soulName}: Baþarýlý Eþleþme (+{gain})  ve (+{reward} ödül) </color>";
-
-            gain += reward; // Kazancý ödülle birlikte güncelle
-
+            gain = soul.soulCoins - choice.coinCost;
+            int reward = HasEffect(ItemEffect.GoldenScales) ? 2 : 1; // Her baÅŸarÄ±lÄ± seÃ§im iÃ§in Ã¶dÃ¼l
+            reportEntry = "<color=#1F9E3A>" + Loc.Format("sum.success", name, gain, reward) + "</color>";
+            gain += reward;
+        }
+        else if (mercyCharges > 0)
+        {
+            mercyCharges--;
+            // Muska kullanÄ±ldÄ±: envanterden dÃ¼ÅŸ
+            int idx = OwnedItems.FindIndex(i => i.effect == ItemEffect.MercyAmulet);
+            if (idx >= 0) { OwnedItems.RemoveAt(idx); ownedEffects.Remove(ItemEffect.MercyAmulet); OnInventoryChanged?.Invoke(); }
+            gain = 0;
+            reportEntry = "<color=#B8860B>" + Loc.Format("sum.mercy", name) + "</color>";
         }
         else
         {
-            gain = (soul.soulCoins - choice.coinCost);
-            // Ceza durumunu kirmizi yazdiralim, bizim verdigimiz para
-            reportEntry = $"<color=red>{soul.soulName}: Bütçe Yetersiz ({gain})</color>";
+            gain = soul.soulCoins - choice.coinCost;
+            reportEntry = "<color=#C0392B>" + Loc.Format("sum.fail", name, gain) + "</color>";
         }
 
         dailyEarnings += gain;
+        dailyGross += gain;
         dailyReports.Add(reportEntry);
+        UpdateHUD();
 
-        UpdateHUD(); // Her karar sonrasi ekrandaki parayi guncelle
+        allPickedResults.Add(new SoulResult { soul = soul, selectedLife = choice, day = currentDay });
 
-
-        // Karari listeye ekleyelim
-        allPickedResults.Add(new SoulResult
-        {
-            soul = soul,
-            selectedLife = choice,
-            day = currentDay
-        });
-
-        // Gelecek gun icin ruh ekleme mantigi
+        // Gelecek gÃ¼n iÃ§in ruh ekleme
         if (choice.bonusSoul != null)
         {
-            int targetDay = currentDay + choice.appearanceDayOffset;
+            int targetDay = currentDay + Mathf.Max(1, choice.appearanceDayOffset);
             if (!futureSouls.ContainsKey(targetDay)) futureSouls[targetDay] = new List<SoulData>();
             futureSouls[targetDay].Add(choice.bonusSoul);
         }
     }
 
+    // DÃ¼kkan: para yetiyorsa dÃ¼ÅŸer ve etkiyi kaydeder
+    public bool TryPurchase(ShopItemData item)
+    {
+        if (item == null || IsOwned(item) || AvailableCoins < item.price) return false;
+
+        // Ã–nce bugÃ¼nkÃ¼ kazanÃ§tan, yetmezse kasadan dÃ¼ÅŸ
+        int fromDaily = Mathf.Clamp(item.price, 0, Mathf.Max(0, dailyEarnings));
+        dailyEarnings -= fromDaily;
+        totalPlayerCoins -= item.price - fromDaily;
+
+        if (item.effect != ItemEffect.None) ownedEffects.Add(item.effect);
+        if (item.effect == ItemEffect.MercyAmulet) mercyCharges++;
+        OwnedItems.Add(item);
+        OnInventoryChanged?.Invoke();
+
+        UpdateHUD();
+        return true;
+    }
+
     public void NextStep()
     {
         currentSoulIndex++;
-        if (currentSoulIndex < activeQueue.Count)
-        {
-            SpawnNextSoul();
-        }
-        else
-        {
-            EndDay();
-        }
+        if (currentSoulIndex < activeQueue.Count) SpawnNextSoul();
+        else EndDay();
     }
 
-    // Ekrandaki para yazýsýný güncelleyen metod
     void UpdateHUD()
     {
-        if (hudCoinText != null)
-        {
-            // Gün içi kazançlarý anlýk olarak kasada gösteriyoruz
-            hudCoinText.text = /*"Para: " + */(totalPlayerCoins + dailyEarnings).ToString();
-        }
+        if (hudCoinText != null) hudCoinText.text = AvailableCoins.ToString();
     }
 
     void EndDay()
     {
         totalPlayerCoins += dailyEarnings;
-        // UI Manager'a gün sonu verilerini gönder
-        UpdateHUD(); // Kasaya net eklendi, HUD yenile
+        int earnedToday = dailyGross;
+        dailyEarnings = 0; // Kasaya aktarÄ±ldÄ± (HUD'da Ã§ift sayÄ±lmasÄ±n)
+        UpdateHUD();
 
-        // EÐER OYUN BÝTTÝYSE (Sýrada ruh kalmadýysa)
         if (CheckIfGameIsOver())
-        {
-            // Günlük özet yerine direkt FÝNAL ekranýný çaðýrýyoruz
             FindAnyObjectByType<EndGameManager>().ShowFinalResults();
-        }
         else
-        {
-            // Sýrada hala ruhlar var, normal gün özetini göster
-            FindAnyObjectByType<DaySummaryUI>().ShowSummary(currentDay, dailyReports, dailyEarnings, totalPlayerCoins);
-        }
-
+            FindAnyObjectByType<DaySummaryUI>().ShowSummary(currentDay, dailyReports, earnedToday, totalPlayerCoins);
     }
 
     private bool CheckIfGameIsOver()
     {
-        // 1. Ana listede (initialSouls) sýrasý gelmemiþ ruh kaldý mý?
-        int alreadyProcessedMainSouls = currentDay * SOULS_PER_DAY;
-        bool isMainListFinished = alreadyProcessedMainSouls >= initialSouls.Count;
+        // 1. Ana listede sÄ±rasÄ± gelmemiÅŸ ruh kaldÄ± mÄ±?
+        bool isMainListFinished = currentDay * SOULS_PER_DAY >= initialSouls.Count;
 
-        // 2. Gelecek günler için (bonus seçimlerden) bekleyen ruh var mý?
-        bool isFutureListEmpty = true;
-        foreach (int dayKey in futureSouls.Keys)
-        {
-            if (dayKey > currentDay) // Eðer bulunduðumuz günden sonraki bir güne ruh eklendiyse
-            {
-                isFutureListEmpty = false;
-                break;
-            }
-        }
+        // 2. Gelecek gÃ¼nler iÃ§in bekleyen bonus ruh var mÄ±?
+        bool isFutureListEmpty = !futureSouls.Keys.Any(d => d > currentDay);
 
-        // Eðer hem ana liste bitmiþse HEM DE gelecekte bekleyen hiçbir bonus ruh yoksa: OYUN BÝTMÝÞTÝR (true döndür)
         return isMainListFinished && isFutureListEmpty;
     }
 
@@ -147,24 +148,21 @@ public class GameFlowManager : MonoBehaviour
         currentDay++;
         currentSoulIndex = 0;
         dailyEarnings = 0;
+        dailyGross = 0;
         dailyReports.Clear();
-
-        // Yeni kuyruðu oluþtur
         activeQueue.Clear();
 
-        // 1. O güne özel tetiklenen ruhlarý ekle
-        if (futureSouls.ContainsKey(currentDay))
-        {
-            activeQueue.AddRange(futureSouls[currentDay]);
-        }
+        // 1. O gÃ¼ne Ã¶zel tetiklenen ruhlar
+        if (futureSouls.ContainsKey(currentDay)) activeQueue.AddRange(futureSouls[currentDay]);
 
-        // 2. Ana listeden sýradaki ruhlarý ekle (Kuyruk 3 olana kadar)
-        int remainingFromMain = initialSouls.Count - (currentDay - 1) * SOULS_PER_DAY;
-        if (remainingFromMain > 0)
-        {
-            activeQueue.AddRange(initialSouls.Skip((currentDay - 1) * SOULS_PER_DAY).Take(SOULS_PER_DAY));
-        }
+        // 2. Ana listeden sÄ±radakiler
+        int start = (currentDay - 1) * SOULS_PER_DAY;
+        if (start < initialSouls.Count) activeQueue.AddRange(initialSouls.Skip(start).Take(SOULS_PER_DAY));
 
+        // GÃ¼venlik: kuyruk boÅŸsa gÃ¼nÃ¼ direkt bitir
+        if (activeQueue.Count == 0) { EndDay(); return; }
+
+        FindAnyObjectByType<ShopManager>()?.GenerateDailyItems();
         StartDay();
     }
 
@@ -175,7 +173,6 @@ public class GameFlowManager : MonoBehaviour
 
     void StartDay()
     {
-        // Gün baþlangýcý animasyonlarý vs.
         SpawnNextSoul();
     }
 }

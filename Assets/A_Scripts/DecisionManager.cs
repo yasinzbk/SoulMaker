@@ -1,5 +1,5 @@
 using DG.Tweening;
-using System; // Hover iþlemleri için gerekli
+using System; // Hover iÅŸlemleri iÃ§in gerekli
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,63 +9,72 @@ using System.Collections.Generic;
 public class DecisionManager : MonoBehaviour
 {
     [Header("Zorunlu Referanslar")]
-    [SerializeField] private GameObject decisionUIRoot; // Tüm Karar UI'ýnýn ana paneli
-    [SerializeField] private TextMeshProUGUI descriptionTextTarget; // Eski Diyalog Paneli'ndeki TMP Text objesi (Hover metni buraya yazýlacak)
+    [SerializeField] private GameObject decisionUIRoot; // TÃ¼m Karar UI'Ä±nÄ±n ana paneli
+    [SerializeField] private TextMeshProUGUI descriptionTextTarget; // Eski Diyalog Paneli'ndeki TMP Text objesi (Hover metni buraya yazÄ±lacak)
     [SerializeField] private GameObject descriptionPanel;
 
 
-    [Header("Yargý Sütunu (Sütun)")]
-    [SerializeField] private RectTransform columnRect; // Sütunun RectTransform'u
-    [SerializeField] private Image columnImage; // Sütunun Resmi (SpriteRenderer)
-    [SerializeField] private Sprite columnSprite; // Sütunun Sprite'ý
-    [SerializeField] private Sprite columnSpriteTriggered; // Sütunun tetiklenmiþ Sprite'ý
-    [SerializeField] private Transform shinyEffectTransform; // Sütunun üzerindeki parlak efektin Transform'u
-    [SerializeField] private Button columnButton; // Sütunun üzerindeki buton
-    [SerializeField] private float columnEnterY = 50f; // Sütunun yukarý çýktýðýnda duracaðý Y konumu
+    [Header("YargÄ± SÃ¼tunu (SÃ¼tun)")]
+    [SerializeField] private RectTransform columnRect; // SÃ¼tunun RectTransform'u
+    [SerializeField] private Image columnImage; // SÃ¼tunun Resmi (SpriteRenderer)
+    [SerializeField] private Sprite columnSprite; // SÃ¼tunun Sprite'Ä±
+    [SerializeField] private Sprite columnSpriteTriggered; // SÃ¼tunun tetiklenmiÅŸ Sprite'Ä±
+    [SerializeField] private Transform shinyEffectTransform; // SÃ¼tunun Ã¼zerindeki parlak efektin Transform'u
+    [SerializeField] private Button columnButton; // SÃ¼tunun Ã¼zerindeki buton
+    [SerializeField] private float columnEnterY = 50f; // SÃ¼tunun yukarÄ± Ã§Ä±ktÄ±ÄŸÄ±nda duracaÄŸÄ± Y konumu
 
-    [Header("Parþömenler (Hayatlar)")]
-    [SerializeField] private GameObject scrollsRoot; // Parþömenlerin ana tutucusu
-    [SerializeField] private RectTransform scrollARect; // Sol parþömen Rect
-    [SerializeField] private RectTransform scrollBRect; // Sað parþömen Rect
-    //[SerializeField] private TextMeshProUGUI scrollALabel; // Sol parþömen TMP
-    //[SerializeField] private TextMeshProUGUI scrollBLabel; // Sað parþömen TMP
+    [Header("ParÅŸÃ¶menler (Hayatlar)")]
+    [SerializeField] private GameObject scrollsRoot; // ParÅŸÃ¶menlerin ana tutucusu
+    [SerializeField] private RectTransform scrollARect; // Sol parÅŸÃ¶men Rect
+    [SerializeField] private RectTransform scrollBRect; // SaÄŸ parÅŸÃ¶men Rect
+    //[SerializeField] private TextMeshProUGUI scrollALabel; // Sol parÅŸÃ¶men TMP
+    //[SerializeField] private TextMeshProUGUI scrollBLabel; // SaÄŸ parÅŸÃ¶men TMP
 
-    [SerializeField] private TextMeshProUGUI scrollACoin; // Sol parþömen TMP
-    [SerializeField] private TextMeshProUGUI scrollBCoin; // Sað parþömen TMP
+    [SerializeField] private TextMeshProUGUI scrollACoin; // Sol parÅŸÃ¶men TMP
+    [SerializeField] private TextMeshProUGUI scrollBCoin; // SaÄŸ parÅŸÃ¶men TMP
 
-    // Parþömenlerin baþlangýç yerlerini tutmak için (Animasyon sonrasý geri dönmek için)
+    // ParÅŸÃ¶menlerin baÅŸlangÄ±Ã§ yerlerini tutmak iÃ§in (Animasyon sonrasÄ± geri dÃ¶nmek iÃ§in)
     private Vector2 scrollAStartPos;
     private Vector2 scrollBStartPos;
 
     private SoulData currentSoulData;
 
-    // Mevcut referanslarýna ek olarak:
-    [SerializeField] private Image soulImage; // Ruhun üzerine gitmesi için ruhun Image referansý
+    // Mevcut referanslarÄ±na ek olarak:
+    [SerializeField] private Image soulImage; // Ruhun Ã¼zerine gitmesi iÃ§in ruhun Image referansÄ±
     [SerializeField] private List<SoulResult> allResults = new List<SoulResult>();
 
     private bool isProcessing = false;
+    private bool shownColumnHint, shownScrollHint, shownArrowHint;
+    private Color defaultCoinColor = Color.white;
+
+    private Color CostColor(bool seer, int cost)
+    {
+        if (!seer) return defaultCoinColor;
+        return currentSoulData.soulCoins >= cost ? new Color(0.12f, 0.62f, 0.23f) : new Color(0.75f, 0.2f, 0.17f);
+    }
 
     private Tween idleTweenA;
     private Tween idleTweenB;
     [SerializeField] private float idleAmount = 15f; // Sallanma mesafesi
-    [SerializeField] private float idleDuration = 2f; // Sallanma hýzý
+    [SerializeField] private float idleDuration = 2f; // Sallanma hÄ±zÄ±
 
     private void Awake()
     {
-        // Baþlangýç pozisyonlarýný kaydet
+        // BaÅŸlangÄ±Ã§ pozisyonlarÄ±nÄ± kaydet
         scrollAStartPos = scrollARect.anchoredPosition;
         scrollBStartPos = scrollBRect.anchoredPosition;
+        if (scrollACoin != null) defaultCoinColor = scrollACoin.color;
     }
 
     private void Start()
     {
         ResetJudgementUI();
 
-        // Oyun baþýnda kapalý olduklarýndan emin olalým
+        // Oyun baÅŸÄ±nda kapalÄ± olduklarÄ±ndan emin olalÄ±m
         decisionUIRoot.SetActive(false);
         //scrollsRoot.SetActive(false);
         //descriptionPanel.SetActive(false);
-        //columnRect.anchoredPosition = new Vector2(0, -1000f); // Ekranýn altýnda
+        //columnRect.anchoredPosition = new Vector2(0, -1000f); // EkranÄ±n altÄ±nda
     }
 
     private void ResetJudgementUI()
@@ -73,13 +82,13 @@ public class DecisionManager : MonoBehaviour
         idleTweenA?.Kill();
         idleTweenB?.Kill();
 
-        // Sütunu ekranýn altýna gönder
+        // SÃ¼tunu ekranÄ±n altÄ±na gÃ¶nder
         columnRect.anchoredPosition = new Vector2(0, -1000f);
         scrollsRoot.SetActive(false);
         columnImage.sprite = columnSprite;
         shinyEffectTransform.gameObject.SetActive(true);
 
-        // Parþömenlerin yerini, ölçeðini ve rengini sýfýrla
+        // ParÅŸÃ¶menlerin yerini, Ã¶lÃ§eÄŸini ve rengini sÄ±fÄ±rla
         scrollARect.anchoredPosition = scrollAStartPos;
         scrollBRect.anchoredPosition = scrollBStartPos;
         scrollARect.localScale = Vector3.one;
@@ -87,7 +96,7 @@ public class DecisionManager : MonoBehaviour
         scrollARect.gameObject.SetActive(true);
         scrollBRect.gameObject.SetActive(true);
 
-        // Alpha deðerlerini (renkleri) 1 yap (DOTween.To ile þeffaflaþtýrdýðýmýz için)
+        // Alpha deÄŸerlerini (renkleri) 1 yap (DOTween.To ile ÅŸeffaflaÅŸtÄ±rdÄ±ÄŸÄ±mÄ±z iÃ§in)
         Image imgA = scrollARect.GetComponent<Image>();
         Image imgB = scrollBRect.GetComponent<Image>();
         if (imgA != null) imgA.color = Color.white;
@@ -96,28 +105,39 @@ public class DecisionManager : MonoBehaviour
         descriptionPanel.SetActive(false);
     }
 
-    // Diyalog bittiðinde bu metod çaðýrýlacak
+    // Diyalog bittiÄŸinde bu metod Ã§aÄŸÄ±rÄ±lacak
     public void StartJudgementPhase(SoulData data)
     {
         currentSoulData = data;
         isProcessing = false;
 
-        //UI'ý her yeni ruhta resetliyoruz
+        //UI'Ä± her yeni ruhta resetliyoruz
         ResetJudgementUI();
 
-        // Önce temizleyelim (Diyalog paneli TMP'sini siliyoruz)
+        // Ã–nce temizleyelim (Diyalog paneli TMP'sini siliyoruz)
         descriptionTextTarget.text = "";
 
         decisionUIRoot.SetActive(true);
-        columnButton.gameObject.SetActive(true); // Butonu açalým
-        scrollsRoot.SetActive(false); // Parþömenler henüz gelmesin
+        columnButton.gameObject.SetActive(true); // Butonu aÃ§alÄ±m
+        scrollsRoot.SetActive(false); // ParÅŸÃ¶menler henÃ¼z gelmesin
 
-        // Animasyon 1: Sütun aþaðýdan titreyerek yukarý çýkar
-        // (OutBack veya OutElastic bounce hissi için iyidir)
+        // Animasyon 1: SÃ¼tun aÅŸaÄŸÄ±dan titreyerek yukarÄ± Ã§Ä±kar
+        // (OutBack veya OutElastic bounce hissi iÃ§in iyidir)
         columnRect.DOAnchorPos(new Vector2(0, columnEnterY), 1.5f).SetEase(Ease.OutBounce).OnComplete(() =>
         {
-            // Animasyon tamamlandýðýnda sütun bir kez daha "shake" yapsýn (vurgu için)
+            // Animasyon tamamlandÄ±ÄŸÄ±nda sÃ¼tun bir kez daha "shake" yapsÄ±n (vurgu iÃ§in)
             columnRect.DOShakePosition(0.3f, 8f, 7, 90f, false, true);
+            if (!shownColumnHint)
+            {
+                shownColumnHint = true;
+                // Ä°lk kararda gÃ¶rselli tutorial (bir kez), kapanÄ±nca sÃ¼tun ipucu
+                GameOverlay.ShowTutorialOnce(() => GameOverlay.ShowHint(Loc.Get("hint.column"), 5f));
+            }
+            else if (!shownArrowHint)
+            {
+                shownArrowHint = true;
+                GameOverlay.ShowHint(Loc.Get("hint.arrows"), 6f);
+            }
         });
 
 
@@ -127,7 +147,7 @@ public class DecisionManager : MonoBehaviour
         //});
     }
 
-    // Sütun butonuna týklanýnca çaðýrýlýr (Inspector'dan Button -> OnClick'e baðla)
+    // SÃ¼tun butonuna tÄ±klanÄ±nca Ã§aÄŸÄ±rÄ±lÄ±r (Inspector'dan Button -> OnClick'e baÄŸla)
     public void OnJudgementButtonClick()
     {
         columnButton.gameObject.SetActive(false); // Butonu kapat
@@ -136,19 +156,31 @@ public class DecisionManager : MonoBehaviour
         shinyEffectTransform.gameObject.SetActive(false);
 
 
-        // Parþömen yazýlarýný SO'dan yükle
+        // ParÅŸÃ¶men yazÄ±larÄ±nÄ± SO'dan yÃ¼kle
         //scrollALabel.text = currentSoulData.optionA.lifeLabel;
         //scrollBLabel.text = currentSoulData.optionB.lifeLabel;
 
         scrollACoin.text = currentSoulData.optionA.coinCost.ToString();
         scrollBCoin.text = currentSoulData.optionB.coinCost.ToString();
 
-        // Parþömenleri aç ve bir animasyonla göster (Scale Up)
+        // KÃ¢hin GÃ¶zlÃ¼ÄŸÃ¼: ruhun bÃ¼tÃ§esi yetiyorsa yeÅŸil, yetmiyorsa kÄ±rmÄ±zÄ±
+        var flow = FindAnyObjectByType<GameFlowManager>();
+        bool seer = flow != null && flow.HasEffect(ItemEffect.SeerGlasses);
+        scrollACoin.color = CostColor(seer, currentSoulData.optionA.coinCost);
+        scrollBCoin.color = CostColor(seer, currentSoulData.optionB.coinCost);
+
+        if (!shownScrollHint)
+        {
+            shownScrollHint = true;
+            GameOverlay.ShowHint(Loc.Get("hint.scrolls"), 7f);
+        }
+
+        // ParÅŸÃ¶menleri aÃ§ ve bir animasyonla gÃ¶ster (Scale Up)
         scrollsRoot.SetActive(true);
         scrollsRoot.transform.localScale = Vector3.zero;
         //scrollsRoot.transform.DOScale(1f, 0.5f).SetEase(Ease.OutBack);
 
-        // Parþömenler açýlýnca Idle animasyonunu baþlat
+        // ParÅŸÃ¶menler aÃ§Ä±lÄ±nca Idle animasyonunu baÅŸlat
         scrollsRoot.transform.DOScale(1f, 0.5f).SetEase(Ease.OutBack).OnComplete(() => {
             StartIdleAnimations();
         });
@@ -156,13 +188,13 @@ public class DecisionManager : MonoBehaviour
 
     private void StartIdleAnimations()
     {
-        // Sol parþömen için sonsuz döngü sallanma
-        idleTweenA = scrollARect.DOAnchorPosY(scrollARect.anchoredPosition.y + idleAmount, idleDuration)
+        // Sol parÅŸÃ¶men iÃ§in sonsuz dÃ¶ngÃ¼ sallanma
+        idleTweenA = scrollARect.DOAnchorPosY(scrollARect.anchoredPosition.y + idleAmount * UIMotion.Factor, idleDuration)
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo);
 
-        // Sað parþömen için (biraz gecikmeli ki senkronize olmasýnlar, daha doðal durur)
-        idleTweenB = scrollBRect.DOAnchorPosY(scrollBRect.anchoredPosition.y + idleAmount, idleDuration)
+        // SaÄŸ parÅŸÃ¶men iÃ§in (biraz gecikmeli ki senkronize olmasÄ±nlar, daha doÄŸal durur)
+        idleTweenB = scrollBRect.DOAnchorPosY(scrollBRect.anchoredPosition.y + idleAmount * UIMotion.Factor, idleDuration)
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo)
             .SetDelay(0.2f);
@@ -179,10 +211,10 @@ public class DecisionManager : MonoBehaviour
         //GameObject selectedScroll = (index == 0) ? scrollALabel.transform.parent.gameObject : scrollBLabel.transform.parent.gameObject;
         ChoiceLife selectedLife = (index == 0) ? currentSoulData.optionA : currentSoulData.optionB;
 
-        //Kararý GameFlowManager'a bildiriyoruz
+        //KararÄ± GameFlowManager'a bildiriyoruz
         FindAnyObjectByType<GameFlowManager>().ProcessDecision(currentSoulData, selectedLife);
 
-        //// Seçimi kaydet
+        //// SeÃ§imi kaydet
         //allResults.Add(new SoulResult
         //{
         //    soul = currentSoulData,
@@ -194,50 +226,50 @@ public class DecisionManager : MonoBehaviour
 
 
 
-        // Parþömen Verme Sequence
+        // ParÅŸÃ¶men Verme Sequence
         Sequence giveSeq = DOTween.Sequence();
 
-        // 1. Önce parþömen biraz büyür (Vurgu)
+        // 1. Ã–nce parÅŸÃ¶men biraz bÃ¼yÃ¼r (Vurgu)
         giveSeq.Append(selectedScroll.DOScale(1.2f, 0.3f).SetEase(Ease.OutBack));
 
-        // 2. Ruha doðru uçar ve þeffaflaþýr
+        // 2. Ruha doÄŸru uÃ§ar ve ÅŸeffaflaÅŸÄ±r
         giveSeq.Append(selectedScroll.DOMove(soulImage.transform.position, 0.6f).SetEase(Ease.InBack));
 
-        // Manuel Fade (Kendi kullandýðýn DOTween.To yöntemiyle)
+        // Manuel Fade (Kendi kullandÄ±ÄŸÄ±n DOTween.To yÃ¶ntemiyle)
         Image sImg = selectedScroll.GetComponent<Image>();
         giveSeq.Join(DOTween.To(() => sImg.color, x => sImg.color = x, new Color(1, 1, 1, 0), 0.5f));
 
-        // 3. Ruh da ayný anda þeffaflaþýp gider
+        // 3. Ruh da aynÄ± anda ÅŸeffaflaÅŸÄ±p gider
         giveSeq.Join(DOTween.To(() => soulImage.color, x => soulImage.color = x, new Color(1, 1, 1, 0), 0.5f));
 
         giveSeq.OnComplete(() => {
             decisionUIRoot.SetActive(false);
-            // BURADA: Yeni ruhu çaðýrma kodunu tetikle
-            Debug.Log("Yeni ruh çaðrýlýyor...");
+            // BURADA: Yeni ruhu Ã§aÄŸÄ±rma kodunu tetikle
+            Debug.Log("Yeni ruh Ã§aÄŸrÄ±lÄ±yor...");
             FindAnyObjectByType<GameFlowManager>().NextStep();
         });
     }
 
-    // --- HOVER LOGIC (Fare Üzerine Gelince) ---
-    // Bu metodlarý Inspector'daki EventTrigger bileþeniyle baðlayacaðýz
+    // --- HOVER LOGIC (Fare Ãœzerine Gelince) ---
+    // Bu metodlarÄ± Inspector'daki EventTrigger bileÅŸeniyle baÄŸlayacaÄŸÄ±z
 
     public void OnPointerEnterScrollA()
     {
-        idleTweenA.Pause(); // Sallanmayý durdur
-        scrollARect.DOScale(1.15f, 0.3f).SetEase(Ease.OutBack); // Büyüt
+        idleTweenA.Pause(); // SallanmayÄ± durdur
+        scrollARect.DOScale(1.15f, 0.3f).SetEase(Ease.OutBack); // BÃ¼yÃ¼t
 
-        // Sol parþömen açýklamasý üst TMP'ye anýnda yazýlýr (veya Typewriter ile)
+        // Sol parÅŸÃ¶men aÃ§Ä±klamasÄ± Ã¼st TMP'ye anÄ±nda yazÄ±lÄ±r (veya Typewriter ile)
         //descriptionTextTarget.text = currentSoulData.optionA.lifeDescription;
-        OpenDialoguePanel(currentSoulData.optionA.lifeDescription); // Parþömen A'ya gelince panel açýlýp açýklama gösterilsin
+        OpenDialoguePanel(currentSoulData.optionA.Description); // ParÅŸÃ¶men A'ya gelince panel aÃ§Ä±lÄ±p aÃ§Ä±klama gÃ¶sterilsin
     }
 
     public void OnPointerEnterScrollB()
     {
-        idleTweenB.Pause(); // Sallanmayý durdur
-        scrollBRect.DOScale(1.15f, 0.3f).SetEase(Ease.OutBack); // Büyüt
+        idleTweenB.Pause(); // SallanmayÄ± durdur
+        scrollBRect.DOScale(1.15f, 0.3f).SetEase(Ease.OutBack); // BÃ¼yÃ¼t
 
         //descriptionTextTarget.text = currentSoulData.optionB.lifeDescription;
-        OpenDialoguePanel(currentSoulData.optionB.lifeDescription); // Parþömen B'ye gelince panel açýlýp açýklama gösterilsin
+        OpenDialoguePanel(currentSoulData.optionB.Description); // ParÅŸÃ¶men B'ye gelince panel aÃ§Ä±lÄ±p aÃ§Ä±klama gÃ¶sterilsin
     }
 
     public void OnPointerExitScroll()
@@ -245,7 +277,7 @@ public class DecisionManager : MonoBehaviour
         descriptionTextTarget.text = ""; // Fare gidince metni sil
             descriptionPanel.SetActive(false); // Paneli kapat
 
-        // Eski boyuta dön ve sallanmaya devam et
+        // Eski boyuta dÃ¶n ve sallanmaya devam et
         scrollARect.DOScale(1f, 0.3f).SetEase(Ease.OutSine);
         scrollBRect.DOScale(1f, 0.3f).SetEase(Ease.OutSine);
 
@@ -256,7 +288,7 @@ public class DecisionManager : MonoBehaviour
     void OpenDialoguePanel(string dialogue)
     {
         descriptionPanel.SetActive(true);
-        descriptionPanel.transform.localScale = new Vector3(1, 0, 1); // Dikeyde kapalý
+        descriptionPanel.transform.localScale = new Vector3(1, 0, 1); // Dikeyde kapalÄ±
         descriptionPanel.transform.DOScaleY(1, 0.5f).SetEase(Ease.OutExpo).OnComplete(() => {
             ShowLine(dialogue);
         });

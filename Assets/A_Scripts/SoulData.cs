@@ -4,26 +4,34 @@ using System.Collections.Generic;
 [System.Serializable]
 public class ChoiceLife
 {
-    public string lifeLabel; // Parþömenin üstünde ne yazýyor? (örn: "Zengin Tüccar")
-    [TextArea(3, 10)] public string lifeDescription; // Fare ile üzerine gelince üst panelde ne yazacak?
-    public int coinCost; // Bu hayatýn maliyeti
+    public string lifeLabel; // ParÅŸÃ¶menin Ã¼stÃ¼nde ne yazÄ±yor? (Ã–rn: "Zengin TÃ¼ccar")
+    [TextArea(3, 10)] public string lifeDescription; // Fare ile Ã¼zerine gelince Ã¼st panelde ne yazacak?
+    [TextArea(3, 10)] public string lifeDescriptionEN; // Ä°ngilizce
+    public int coinCost; // Bu hayatÄ±n maliyeti
 
     [Header("Gelecek Etkisi")]
-    public SoulData bonusSoul; // Bu seçilirse gelecek olan yeni ruh
-    public int appearanceDayOffset; // Kaç gün sonra gelecek? (1 ise yarýn, 2 ise öbür gün)
+    public SoulData bonusSoul; // Bu seÃ§ilirse gelecek olan yeni ruh
+    public int appearanceDayOffset; // KaÃ§ gÃ¼n sonra gelecek? (1 ise yarÄ±n, 2 ise Ã¶bÃ¼r gÃ¼n)
 
     [Header("Oyun Sonu Bilgileri")]
-    public Sprite endingSprite; // Karakterin son durum görseli
-    [TextArea(5, 10)] public string endingText; // Karakterin baþýna ne geldi?
+    public Sprite endingSprite; // Karakterin son durum gÃ¶rseli
+    [TextArea(5, 10)] public string endingText; // Karakterin baÅŸÄ±na ne geldi?
+    [TextArea(5, 10)] public string endingTextEN; // Ä°ngilizce
+
+    public string Description => Loc.Pick(lifeDescription, lifeDescriptionEN);
+    public string Ending => Loc.Pick(endingText, endingTextEN);
 }
 
 [System.Serializable]
 public class DialogueLine
 {
-    [TextArea(3, 5)] public string text; // Ne söylüyor?
+    [TextArea(3, 5)] public string text; // Ne sÃ¶ylÃ¼yor?
+    [TextArea(3, 5)] public string textEN; // Ä°ngilizce
     public SoulEmotion emotion;          // Hangi duyguyla?
-    public Sprite expression;      // O anki yüz ifadesi (Opsiyonel)
-    public AudioClip voiceLine; // Ruhun konuþma mýrýltýsý
+    public Sprite expression;      // O anki yÃ¼z ifadesi (Opsiyonel)
+    public AudioClip voiceLine; // Ruhun konuÅŸma mÄ±rÄ±ltÄ±sÄ±
+
+    public string Text => Loc.Pick(text, textEN);
 }
 
 [System.Serializable]
@@ -31,19 +39,24 @@ public class SoulResult
 {
     public SoulData soul;
     public ChoiceLife selectedLife;
-    public int day; // Hangi gün karar verildi?
+    public int day; // Hangi gÃ¼n karar verildi?
 }
 
 [CreateAssetMenu(fileName = "NewSoulData", menuName = "Game/Soul Data")]
 public class SoulData : ScriptableObject
 {
     public string soulName;
-    public Sprite baseSprite;            // Ruhun varsayýlan hali
-    [TextArea(10, 20)] public string fullBackstory; // Detaylý geçmiþ hikaye
-    public int soulCoins; // Ruhun sahip olduðu iyilik parasý
+    public string soulNameEN;
+    public Sprite baseSprite;            // Ruhun varsayÄ±lan hali
+    [TextArea(10, 20)] public string fullBackstory; // DetaylÄ± geÃ§miÅŸ hikaye
+    [TextArea(10, 20)] public string fullBackstoryEN;
+    public int soulCoins; // Ruhun sahip olduÄŸu iyilik parasÄ±
     public List<DialogueLine> dialogueLines;
 
-    [Header("---- Diyalog Sonrasý Karar ----")]
-    public ChoiceLife optionA; // Sol parþömen
-    public ChoiceLife optionB; // Sað parþömen
+    [Header("---- Diyalog SonrasÄ± Karar ----")]
+    public ChoiceLife optionA; // Sol parÅŸÃ¶men
+    public ChoiceLife optionB; // SaÄŸ parÅŸÃ¶men
+
+    public string DisplayName => Loc.Pick(soulName, soulNameEN);
+    public string Backstory => Loc.Pick(fullBackstory, fullBackstoryEN);
 }

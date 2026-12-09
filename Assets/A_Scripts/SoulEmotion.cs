@@ -1,8 +1,8 @@
 public enum SoulEmotion
 {
     Normal,
-    Sad,        // Hafif aşağı yukarı süzülme
+    Sad,        // Hafif aÅŸaÄŸÄ± yukarÄ± sÃ¼zÃ¼lme
     Angry,      // Titreme (Shake)
-    Surprised,  // Ani büyüme (Punch Scale)
-    Thinking // Yakınlaşma (Zoom)
+    Surprised,  // Ani bÃ¼yÃ¼me (Punch Scale)
+    Thinking // YakÄ±nlaÅŸma (Zoom)
 }

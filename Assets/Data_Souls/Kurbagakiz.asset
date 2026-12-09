@@ -13,27 +13,40 @@ MonoBehaviour:
   m_Name: Kurbagakiz
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Yue Xue
+  soulNameEN: Yue Xue
   baseSprite: {fileID: -4825247317447833179, guid: bf2f3b44877b98849a8e1c463dee7f61, type: 3}
   fullBackstory: "Ge\xE7mi\u015F: \xD6nceki hayat\u0131nda \xC7in'de ya\u015Fayan
     s\u0131radan bir kurba\u011Fa.\n\r\n\xD6l\xFCm \u015Fekli: \u0130\xE7inde torpil
     patlam\u0131\u015F...\n\r\nSon s\xF6z\xFC: \"WRAAKKKKKKKK!!!\""
+  fullBackstoryEN: 'Past: An ordinary frog living in China in her previous life.
+
+
+    Cause
+    of death: A firecracker exploded inside her...
+
+
+    Last words: "RIBBBBBIIIIT!!!"'
   soulCoins: 0
   dialogueLines:
   - text: "Mewhaba, wrak \u2014 a, pardon. "
+    textEN: "Hewwo, ribb \u2014 oh, sorry."
     emotion: 0
     expression: {fileID: -4825247317447833179, guid: bf2f3b44877b98849a8e1c463dee7f61, type: 3}
     voiceLine: {fileID: 8300000, guid: 991257609c5ce784ea432d804a396171, type: 3}
   - text: "\u015Eey, reenkarne olmaya geldim de... iiii, m\xFCmk\xFCnse \xC7in olmas\u0131n..."
+    textEN: Um, I came to be reincarnated... eeee, if possible, not China...
     emotion: 0
     expression: {fileID: 9103029724409692841, guid: 8e0927f7fd569e74f813d62da09f06c5, type: 3}
     voiceLine: {fileID: 8300000, guid: f03ed6a9f8066904c8287d7f53c8d543, type: 3}
   - text: "\xC7inli \xE7ocuklardan nefret ediyorum..."
+    textEN: I hate Chinese kids...
     emotion: 1
     expression: {fileID: -7442742369925825077, guid: bdef9e4cb7049da4ebabbcb39f987426, type: 3}
     voiceLine: {fileID: 8300000, guid: 2c7c8ad7ee8478e429b98c77e9530e2c, type: 3}
   optionA:
     lifeLabel: 0
     lifeDescription: "\xC7in'de fakir bir ailede insan olarak yeniden do\u011F "
+    lifeDescriptionEN: Be reborn as a human into a poor family in China
     coinCost: 0
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -43,10 +56,15 @@ MonoBehaviour:
       \xE7al\u0131\u015Ft\u0131r\u0131l\u0131r. B\xFCy\xFCd\xFC\u011F\xFCnde de \xE7ok
       farkl\u0131 bir i\u015F yapmaz; bir fabrika i\u015F\xE7isi olarak 40'lar\u0131nda
       kanserden hayata g\xF6zlerini yumar."
+    endingTextEN: Reborn as a boy into a poor family in China, he was made a child
+      laborer at a young age and put to work for Temu. Not much changed when he grew
+      up; as a factory worker, he passed away from cancer in his 40s.
   optionB:
     lifeLabel: 3
     lifeDescription: "Hua Da\u011F\u0131 Mezhebinde taht i\xE7in en olas\u0131 varis
       olarak do\u011F"
+    lifeDescriptionEN: Be born as the most likely heir to the throne of the Mount
+      Hua Sect
     coinCost: 3
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -56,3 +74,7 @@ MonoBehaviour:
       makyaj pudras\u0131na zehir kat\u0131l\u0131r. Tam t\xF6renin ortas\u0131nda,
       g\xF6zlerinden kanlar akarak ve \xE7\u0131\u011Fl\u0131klar i\xE7inde ac\u0131
       \xE7ekerek \xF6l\xFCr\u2026"
+    endingTextEN: "Being the most likely heir makes her the envy of the sect, and
+      before the ceremony where she is to be proclaimed empress, poison is mixed
+      into her face powder. Right in the middle of the ceremony she dies in agony,
+      screaming, with blood streaming from her eyes\u2026"

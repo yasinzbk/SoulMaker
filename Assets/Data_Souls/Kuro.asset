@@ -13,34 +13,45 @@ MonoBehaviour:
   m_Name: Kuro
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Kurourushi
+  soulNameEN: Kurourushi
   baseSprite: {fileID: 473940425889380243, guid: e56e282a722804d4a8570dcd86a682a9, type: 3}
   fullBackstory: "Ge\xE7mi\u015F: \xD6nceki hayat\u0131nda terk edilmi\u015F bir
     apartmanda ya\u015Fayan b\xF6cek.\n\r\n\xD6l\xFCm \u015Fekli: Ya\u015Fl\u0131l\u0131ktan.\n\r\nSon
     s\xF6z\xFC: \"Wih\xF6mm Wih\xF6mm\""
+  fullBackstoryEN: "Past: A bug living in an abandoned apartment building in its
+    previous life.\n\nCause of death: Old age.\n\nLast words: \"Wih\xF6mm Wih\xF6mm\""
   soulCoins: 1
   dialogueLines:
   - text: 'Wiikkk, wik wiikk wik wikk wiiikkk wiwik. '
+    textEN: Wiikkk, wik wiikk wik wikk wiiikkk wiwik.
     emotion: 2
     expression: {fileID: 6503322928917484476, guid: fd9e63c5172a30443b009c0078d94076, type: 3}
     voiceLine: {fileID: 8300000, guid: 5b41ebbb94046334ca8a1d4afaa6ecec, type: 3}
   - text: Wikkiwik wiwi wiwiwik wikkk, wiwik wiik wiwik.
+    textEN: Wikkiwik wiwi wiwiwik wikkk, wiwik wiik wiwik.
     emotion: 1
     expression: {fileID: -9094450571771943257, guid: c6d096b1f170d7149b319004c09526f2, type: 3}
     voiceLine: {fileID: 8300000, guid: bbbda8ae98934724b82e92a789fba05c, type: 3}
   optionA:
     lifeLabel: 1
     lifeDescription: "Bir sokak kedisi olarak yeniden do\u011F"
+    lifeDescriptionEN: Be reborn as a stray cat
     coinCost: 1
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
     endingSprite: {fileID: 473940425889380243, guid: e56e282a722804d4a8570dcd86a682a9, type: 3}
     endingText: "Kedi olarak ba\u015Flad\u0131\u011F\u0131 hayat\u0131nda bir\xE7ok
       canl\u0131y\u0131 kurtard\u0131 ve bir araba taraf\u0131ndan ezilerek \xF6ld\xFCr\xFCld\xFC\u2026"
+    endingTextEN: "In its life as a cat it saved many creatures, and was killed when
+      a car ran it over\u2026"
   optionB:
     lifeLabel: 0
     lifeDescription: "Bir T\xFCrk genci olarak yeniden do\u011F"
+    lifeDescriptionEN: Be reborn as a Turkish teenager
     coinCost: 0
     bonusSoul: {fileID: 11400000, guid: 129f8672557bb734c821104e7a405e43, type: 2}
     appearanceDayOffset: 2
     endingSprite: {fileID: 473940425889380243, guid: e56e282a722804d4a8570dcd86a682a9, type: 3}
     endingText: "T\xFCrkeiyede ne ya\u015Fam\u0131\u015F olabilir ki bu hale gelsin..."
+    endingTextEN: "What could he possibly have been through in T\xFCrkiye to end
+      up like this..."

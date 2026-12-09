@@ -9,7 +9,7 @@ public class BackstoryManager : MonoBehaviour
     public RectTransform mainScreen; // Ruhun oldugu ana ekran
     public RectTransform backstoryPanel; // Bilgi ekrani
 
-    [Header("Bilgi Referanslar�")]
+    [Header("Bilgi Referansları")]
     public Image soulPortrait;
     public TextMeshProUGUI backstoryText;
     public TextMeshProUGUI coinText;
@@ -51,9 +51,10 @@ public class BackstoryManager : MonoBehaviour
 
     void UpdateBackstoryUI(SoulData data)
     {
-        nameText.text = data.soulName; // Ruhun ismini goster   
+        nameText.fontStyle &= ~TMPro.FontStyles.UpperCase; // TMP sistem kültürüyle büyütüyordu (EN: PİLOT)
+        nameText.text = Loc.Upper(data.DisplayName);
         soulPortrait.sprite = data.baseSprite;
-        backstoryText.text = data.fullBackstory;
+        backstoryText.text = data.Backstory;
         coinText.text =/* "Iyilik Parasi: " +*/ data.soulCoins.ToString();
     }
 }

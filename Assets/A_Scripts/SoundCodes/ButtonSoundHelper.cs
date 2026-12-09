@@ -19,7 +19,7 @@ public class ButtonSoundHelper : MonoBehaviour, IPointerEnterHandler, IPointerCl
         // Buton tıklanabilir (interactable) durumdaysa hover sesi çal
         if (myButton != null && myButton.interactable)
         {
-            AudioManager.Instance.PlayHoverSound();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayHoverSound();
         }
     }
 
@@ -29,7 +29,7 @@ public class ButtonSoundHelper : MonoBehaviour, IPointerEnterHandler, IPointerCl
         // Buton tıklanabilir durumdaysa click sesi çal
         if (myButton != null && myButton.interactable)
         {
-            AudioManager.Instance.PlayClickSound();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayClickSound();
         }
     }
 }

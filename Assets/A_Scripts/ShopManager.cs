@@ -1,66 +1,70 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
 using System.Collections.Generic;
+using System.Linq;
 
 public class ShopManager : MonoBehaviour
 {
     [Header("Paneller ve Animasyon")]
     public RectTransform mainScreen;
-    public RectTransform shopPanel; // Maðaza ekraný
+    public RectTransform shopPanel; // MaÄŸaza ekranÄ±
     private float screenWidth = 1920f;
 
-    [Header("Maðaza Ýçeriði")]
-    public List<ShopItemData> allAvailableItems; // Oyundaki tüm satýlýk eþyalar
-    public ShopSlotUI[] shopSlots; // 3 adet eþya yuvasý (Prefab yerine direkt sahnede 3 tane oluþturacaðýz)
+    [Header("MaÄŸaza Ä°Ã§eriÄŸi")]
+    public List<ShopItemData> allAvailableItems; // Oyundaki tÃ¼m satÄ±lÄ±k eÅŸyalar
+    public ShopSlotUI[] shopSlots; // Sahnedeki eÅŸya yuvalarÄ±
 
-    [Header("Tooltip (Bilgi Baloncuðu)")]
+    [Header("Tooltip (Bilgi BaloncuÄŸu)")]
     public GameObject tooltipPanel;
     public TextMeshProUGUI tooltipItemName;
     public TextMeshProUGUI tooltipDescription;
     public TextMeshProUGUI tooltipPrice;
+    public Image tooltipIcon;
 
     private void Start()
     {
-        // Maðaza baþlangýçta SAÐDA (-1920 deðil, +1920) gizli duracak
+        // MaÄŸaza baÅŸlangÄ±Ã§ta saÄŸda gizli
         shopPanel.anchoredPosition = new Vector2(screenWidth, 0);
         shopPanel.gameObject.SetActive(false);
         tooltipPanel.SetActive(false);
 
+        // Tooltip yarÄ± ÅŸeffaf olsun (geri bildirim)
+        var bg = tooltipPanel.GetComponent<Image>();
+        if (bg != null) bg.color = new Color(0.08f, 0.06f, 0.05f, 0.75f);
+        foreach (var t in new[] { tooltipItemName, tooltipDescription })
+        {
+            if (t == null) continue;
+            t.enableVertexGradient = false; // turuncu degrade koyu zeminde okunmuyordu
+            t.color = Color.white;
+            t.fontStyle &= ~FontStyles.UpperCase;
+        }
+        if (tooltipDescription != null) { tooltipDescription.alignment = TextAlignmentOptions.Center; tooltipDescription.margin = new Vector4(340, 150, 760, 20); }
+
         GenerateDailyItems();
     }
 
-    // --- ANÝMASYONLAR ---
+    // --- ANÄ°MASYONLAR ---
     public void OpenShop()
     {
         shopPanel.gameObject.SetActive(true);
+        RefreshSlots();
 
-        // YENÝ: Ekran kayarken eþyalar gizli kalýr ki farenin altýna denk gelmesinler
-        foreach (var slot in shopSlots)
-        {
-            slot.gameObject.SetActive(false);
-        }
+        // Ekran kayarken eÅŸyalar gizli kalÄ±r
+        foreach (var slot in shopSlots) slot.gameObject.SetActive(false);
 
-        // Ana ekran sola, maðaza ortaya gelir
         mainScreen.DOAnchorPos(new Vector2(-screenWidth, 0), 0.6f).SetEase(Ease.OutCubic);
-
-        // Ekran kaymasý bitince (.OnComplete) eþyalarý sýrayla göster
         shopPanel.DOAnchorPos(new Vector2(0, 0), 0.6f).SetEase(Ease.OutCubic).OnComplete(() =>
         {
             for (int i = 0; i < shopSlots.Length; i++)
-            {
-                // i * 0.15f ile her eþyanýn çýkýþý arasýnda milisaniyelik gecikme olur (Staggered effect)
-                shopSlots[i].PlayAppearAnimation(i * 0.15f);
-            }
+                if (shopSlots[i].HasItem) shopSlots[i].PlayAppearAnimation(i * 0.15f);
         });
     }
 
     public void CloseShop()
     {
-        // Kapanýrken tooltipi anýnda kapat ki ekranda asýlý kalmasýn
         HideTooltip();
-
-        // Ana ekran ortaya, maðaza saða döner
         mainScreen.DOAnchorPos(new Vector2(0, 0), 0.6f).SetEase(Ease.InCubic);
         shopPanel.DOAnchorPos(new Vector2(screenWidth, 0), 0.6f).SetEase(Ease.InCubic).OnComplete(() =>
         {
@@ -68,70 +72,59 @@ public class ShopManager : MonoBehaviour
         });
     }
 
-    // --- MAÐAZA MANTIÐI ---
+    // --- MAÄžAZA MANTIÄžI ---
+    // Her gÃ¼n havuzdan farklÄ± eÅŸyalar (tekrarsÄ±z) dizilir, sahip olunanlar "SAHÄ°PSÄ°N" gÃ¶rÃ¼nÃ¼r
     public void GenerateDailyItems()
     {
-        // Jam sonrasýna uygun basit bir sistem: 3 yuva için havuzdan rastgele eþya seçiyoruz.
-        // Ýleride gün sayýsýna göre spesifik eþyalar gelmesini de yapabiliriz.
+        var pool = allAvailableItems.Where(i => i != null).OrderBy(_ => Random.value).ToList();
         for (int i = 0; i < shopSlots.Length; i++)
         {
-            if (allAvailableItems.Count > 0)
-            {
-                ShopItemData randomItem = allAvailableItems[Random.Range(0, allAvailableItems.Count)];
-                shopSlots[i].SetupSlot(randomItem, this);
-            }
+            if (i < pool.Count) shopSlots[i].SetupSlot(pool[i], this);
+            else shopSlots[i].ClearSlot();
         }
+        RefreshSlots();
     }
 
-    // Eþyaya týklanýnca tetiklenir
+    void RefreshSlots()
+    {
+        var flow = FindAnyObjectByType<GameFlowManager>();
+        foreach (var slot in shopSlots) slot.RefreshState(flow);
+    }
+
     public void TryBuyItem(ShopItemData item, ShopSlotUI slot)
     {
-        GameFlowManager flowManager = FindAnyObjectByType<GameFlowManager>();
+        GameFlowManager flow = FindAnyObjectByType<GameFlowManager>();
 
-        if (flowManager.totalPlayerCoins >= item.price)
+        if (flow.TryPurchase(item))
         {
-            // Parayý düþ
-            flowManager.totalPlayerCoins -= item.price;
-
-            // TODO: Eþyanýn efektini oyuna uygula (Kozmetikse masaya koy, Buff ise kaydet)
-            Debug.Log($"Satýn Alýndý: {item.itemName}. Kalan Para: {flowManager.totalPlayerCoins}");
-
-            // Eþyayý maðazadan kaldýr (Slotu gizle veya Satýldý yazdýr)
             slot.MarkAsSold();
             HideTooltip();
+            GameOverlay.ShowHint(Loc.Format("game.bought", item.DisplayName), 2.5f);
         }
         else
         {
-            Debug.Log("Para yetersiz!");
-            // Buraya kýrmýzý bir "Yetersiz Bakiye" uyarýsý ekleyebilirsin
+            slot.Shake();
+            GameOverlay.ShowHint(Loc.Get("game.notenough"), 2f);
         }
     }
 
-    // --- TOOLTIP MANTIÐI (Üzerine Gelince) ---
+    // --- TOOLTIP ---
     public void ShowTooltip(ShopItemData item)
     {
-        tooltipItemName.text = item.itemName;
-        tooltipDescription.text = item.itemDescription;
-        tooltipPrice.text = item.price.ToString() + " Para";
+        tooltipItemName.text = Loc.Upper(item.DisplayName);
+        tooltipDescription.text = item.Description;
+        tooltipPrice.text = item.price.ToString();
+        if (tooltipIcon != null) { tooltipIcon.sprite = item.itemIcon; tooltipIcon.preserveAspect = true; }
 
         tooltipPanel.SetActive(true);
-
-        // Önceki animasyonlarý iptal et (Hýzlý fare hareketlerinde bozulmayý engeller)
         tooltipPanel.transform.DOKill();
-
-        // Küçücükten orijinal boyutuna OutBack ile sýçrayarak gelsin
-        tooltipPanel.transform.localScale = Vector3.zero;
-        tooltipPanel.transform.DOScale(1f, 0.3f).SetEase(Ease.OutBack);
+        tooltipPanel.transform.localScale = new Vector3(1, 0.85f, 1);
+        tooltipPanel.transform.DOScale(1f, 0.15f).SetEase(Ease.OutQuad);
     }
 
     public void HideTooltip()
     {
         tooltipPanel.transform.DOKill();
-
-        // Ýçine doðru küçülerek kaybolsun
-        tooltipPanel.transform.DOScale(0f, 0.2f).SetEase(Ease.InBack).OnComplete(() =>
-        {
-            tooltipPanel.SetActive(false);
-        });
+        tooltipPanel.SetActive(false);
     }
 }

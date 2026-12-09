@@ -19,30 +19,31 @@ public class DialogueManager : MonoBehaviour
     private int lineIndex = 0;
     private bool isTyping;
     private Tween textTween;
+    private string fullLineText = "";
+    private int lastAdvanceFrame = -1;
+    private bool shownDialogueHint;
 
     private bool isDialogueActive = false;
-    // Test amaçlý: Inspector'dan bir ruh sürükle býrak
-    public void Start()
-    {
-        // Hazýr olduðunda bir tuþla veya eventle çaðýrabilirsin
-        //LoadSoul(currentSoul);
-    }
 
     public void LoadSoul(SoulData data)
     {
         currentSoul = data;
         lineIndex = 0;
+        isTyping = false;
+        textTween?.Kill();
 
         dialogueText.text = "";
 
-        // 1. Ruhun Giriþ Animasyonu
+        // 1. Ruhun giriÅŸ animasyonu
+        soulImage.DOKill();
+        soulImage.transform.DOKill();
         soulImage.sprite = data.baseSprite;
-        soulImage.color = new Color(1, 1, 1, 0); // Görünmez baþla
-        soulImage.transform.localScale = Vector3.one * 0.8f; // Küçük baþla
+        soulImage.color = new Color(1, 1, 1, 0); // GÃ¶rÃ¼nmez baÅŸla
+        soulImage.transform.localScale = Vector3.one * 0.8f; // KÃ¼Ã§Ã¼k baÅŸla
 
-        // Yerine: soulImage.DOFade(1, 1f);
         DOTween.To(() => soulImage.color, x => soulImage.color = x, new Color(1, 1, 1, 1), 1f).SetTarget(soulImage);
-        soulImage.transform.DOScale(1f, 1f).SetEase(Ease.OutBack).OnComplete(() => {
+        soulImage.transform.DOScale(1f, 1f).SetEase(Ease.OutBack).OnComplete(() =>
+        {
             OpenDialoguePanel();
             isDialogueActive = true;
         });
@@ -51,50 +52,45 @@ public class DialogueManager : MonoBehaviour
     void OpenDialoguePanel()
     {
         dialoguePanel.SetActive(true);
-        dialoguePanel.transform.localScale = new Vector3(1, 0, 1); // Dikeyde kapalý
-        dialoguePanel.transform.DOScaleY(1, 0.5f).SetEase(Ease.OutExpo).OnComplete(() => {
+        EnsurePanelClickable();
+        dialoguePanel.transform.localScale = new Vector3(1, 0, 1); // Dikeyde kapalÄ±
+        dialoguePanel.transform.DOScaleY(1, 0.5f).SetEase(Ease.OutExpo).OnComplete(() =>
+        {
             ShowLine();
+            if (!shownDialogueHint)
+            {
+                shownDialogueHint = true;
+                GameOverlay.ShowHint(Loc.Get("hint.dialogue"), 4f);
+            }
         });
+    }
+
+    // Diyalog kutusunun kendisine tÄ±klayÄ±nca da ilerlesin
+    void EnsurePanelClickable()
+    {
+        if (dialoguePanel.GetComponent<Button>() != null) return;
+        var btn = dialoguePanel.AddComponent<Button>();
+        btn.transition = Selectable.Transition.None;
+        btn.onClick.AddListener(OnDialogueAreaClicked);
     }
 
     void Update()
     {
-        //// Ekrana týklandýðýnda veya Space basýldýðýnda
-        //if ((Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space)) && isDialogueActive)
-        //{
-        //    if (isTyping)
-        //    {
-        //        CompleteText(); // Yazý bitmediyse anýnda bitir
-        //    }
-        //    else
-        //    {
-        //        ShowLine(); // Yazý bittiyse sonrakine geç
-        //    }
-        //}
+        if (!isDialogueActive || GameOverlay.IsOpen) return;
 
-        if (!isDialogueActive) return;
-
-        // Sadece boþluk tuþu ile de geçmek istersen klavye kontrolü burada kalabilir
-        // Fare kontrolünü tamamen kaldýrdýk!
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
             OnDialogueAreaClicked();
-        }
     }
 
-    // --- YENÝ METOD: Görünmez butona basýldýðýnda bu çalýþacak ---
+    // GÃ¶rÃ¼nmez tÄ±klama alanÄ± / diyalog kutusu / klavye buraya gelir
     public void OnDialogueAreaClicked()
     {
-        if (!isDialogueActive) return;
+        if (!isDialogueActive || GameOverlay.IsOpen) return;
+        if (lastAdvanceFrame == Time.frameCount) return; // AynÄ± karede iki kez tetiklenmesin
+        lastAdvanceFrame = Time.frameCount;
 
-        if (isTyping)
-        {
-            CompleteText(); // Yazý bitmediyse anýnda bitir
-        }
-        else
-        {
-            ShowLine(); // Yazý bittiyse sonrakine geç
-        }
+        if (isTyping) CompleteText(); // YazÄ± bitmediyse anÄ±nda bitir
+        else ShowLine();              // YazÄ± bittiyse sonrakine geÃ§
     }
 
     void ShowLine()
@@ -103,21 +99,22 @@ public class DialogueManager : MonoBehaviour
         {
             var line = currentSoul.dialogueLines[lineIndex];
 
-            // Duyguya göre ruhu hareket ettir
             ApplyEmotion(line.emotion, line.expression);
 
-            // satira ait ses varsa çal
-            AudioManager.Instance.PlayVO(line.voiceLine);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayVO(line.voiceLine);
 
-            // Yazý yazma efekti
-            dialogueText.text = "";
+            // YazÄ± yazma efekti
+            fullLineText = line.Text ?? "";
+            dialogueText.text = fullLineText;
+            dialogueText.maxVisibleCharacters = 0;
             isTyping = true;
-            // Yerine: dialogueText.DOText(line.text, speed);
-            string currentText = "";
-            DOTween.To(() => currentText, x => {
-                currentText = x;
-                dialogueText.text = currentText;
-            }, line.text, line.text.Length * typeSpeed).SetEase(Ease.Linear).SetTarget(dialogueText);
+
+            textTween?.Kill();
+            int total = fullLineText.Length;
+            textTween = DOTween.To(() => dialogueText.maxVisibleCharacters, x => dialogueText.maxVisibleCharacters = x, total, Mathf.Max(0.05f, total * typeSpeed))
+                .SetEase(Ease.Linear)
+                .SetTarget(dialogueText)
+                .OnComplete(() => isTyping = false);
 
             lineIndex++;
         }
@@ -131,18 +128,16 @@ public class DialogueManager : MonoBehaviour
     {
         if (expression != null) soulImage.sprite = expression;
 
-        soulImage.transform.DOKill(); // Önceki animasyonu durdur
-
-        soulImage.color = new Color(1, 1, 1, 1); // Rengi sýfýrla
+        soulImage.transform.DOKill();
+        soulImage.color = Color.white;
+        soulImage.transform.localScale = Vector3.one;
 
         switch (emotion)
         {
             case SoulEmotion.Angry:
                 soulImage.transform.DOShakePosition(0.5f, 15f);
-                soulImage.color = Color.red;
-                // Yerine: soulImage.DOColor(Color.red, 0.5f);
-                DOTween.To(() => soulImage.color, x => soulImage.color = x, Color.red, 0.5f).SetTarget(soulImage);
-
+                DOTween.To(() => soulImage.color, x => soulImage.color = x, new Color(1f, 0.55f, 0.55f), 0.25f)
+                    .SetLoops(2, LoopType.Yoyo).SetTarget(soulImage);
                 break;
             case SoulEmotion.Thinking:
                 soulImage.transform.DOScale(1.1f, 0.8f).SetLoops(2, LoopType.Yoyo);
@@ -150,30 +145,27 @@ public class DialogueManager : MonoBehaviour
             case SoulEmotion.Sad:
                 soulImage.transform.DOMoveY(soulImage.transform.position.y - 10f, 0.5f).SetLoops(2, LoopType.Yoyo);
                 break;
+            case SoulEmotion.Surprised:
+                soulImage.transform.DOPunchScale(Vector3.one * 0.12f, 0.4f, 6, 0.8f);
+                break;
         }
     }
 
     void CompleteText()
     {
-        textTween.Kill();
-        dialogueText.text = currentSoul.dialogueLines[lineIndex - 1].text;
+        textTween?.Kill();
+        dialogueText.text = fullLineText;
+        dialogueText.maxVisibleCharacters = 99999;
         isTyping = false;
-
-        // Opsiyonel: Yazý tamamlanýnca sesin devam etmesini istemiyorsan durdurabilirsin
-        // AudioManager.Instance.StopVO();
     }
 
     void EndDialogue()
     {
-        Debug.Log("Diyalog Bitti. Karar aþamasýna geçiliyor...");
         isDialogueActive = false;
+        isTyping = false;
+        dialogueText.maxVisibleCharacters = 99999;
 
-        // Hýzlý baðlantý için GameManager'daki DecisionManager'ý bul ve çaðýr
         FindAnyObjectByType<DecisionManager>().StartJudgementPhase(currentSoul);
-
-        // Karar paneli titreyerek gelirken diyalog panelini kapatabiliriz veya metni silebiliriz
-        dialoguePanel.SetActive(false); // Veya metni silip açýk býrak
+        dialoguePanel.SetActive(false);
     }
-
-
 }

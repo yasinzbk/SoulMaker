@@ -13,34 +13,45 @@ MonoBehaviour:
   m_Name: BlackMarket
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Serdar Tezcan
+  soulNameEN: Serdar Tezcan
   baseSprite: {fileID: 5315003884038144493, guid: e126acd8d71f38345804b9ec47d6c06f, type: 3}
   fullBackstory: "DOLANDIRICININ TEK\u0130 D\u0130KKATL\u0130 OL"
+  fullBackstoryEN: A TOTAL SCAMMER, BE CAREFUL
   soulCoins: 5
   dialogueLines:
   - text: "SELAMLARRR BENN SERDARR TEZCANNNN DOLANDIRILAR KRALIYIM, hayat\u0131m\u0131n
       son 30 y\u0131l\u0131nda blackmarketlik yap\u0131yorum"
+    textEN: HELLOOO I'M SERDARR TEZCANNN, KING OF THE SWINDLERS, I've been running
+      the black market for the last 30 years of my life
     emotion: 0
     expression: {fileID: 5315003884038144493, guid: e126acd8d71f38345804b9ec47d6c06f, type: 3}
     voiceLine: {fileID: 8300000, guid: 2e53f6cae7007c542bf78e3dab4cdc90, type: 3}
   - text: "Bazen bir okul \xE7\u0131k\u0131\u015F\u0131nda, bazense adliye koridorlar\u0131nda
       bana her yerde rastlayabilirsiniz, \xE7eketimi a\xE7t\u0131m m\u0131 envai
       \xE7e\u015Fit \xFCr\xFCne ula\u015Fabilirsiniz"
+    textEN: Sometimes outside a school, sometimes in courthouse hallways, you can
+      run into me anywhere, and once I open my coat you'll find every product under
+      the sun
     emotion: 3
     expression: {fileID: 8179892458493602980, guid: f2304ce7664feea448c58dba784a15bb, type: 3}
     voiceLine: {fileID: 8300000, guid: d5058d277ba364b44874127a6fb533b1, type: 3}
   optionA:
     lifeLabel: 0
     lifeDescription: "Y\xFCr\xFC Git"
+    lifeDescriptionEN: Get lost
     coinCost: 0
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
     endingSprite: {fileID: -491129543002743008, guid: 59295307caf614c458423306fb39f730, type: 3}
     endingText: "Adam\u0131 Kavdun..."
+    endingTextEN: You chased the guy off...
   optionB:
     lifeLabel: 0
     lifeDescription: "SAPIKK VARRRRRR G\xDCVENL\u0130KKKKK"
+    lifeDescriptionEN: THERE'S A CREEP HEREEE! SECURITYYYY!
     coinCost: 0
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
     endingSprite: {fileID: -491129543002743008, guid: 59295307caf614c458423306fb39f730, type: 3}
     endingText: "G\xFCvenlik ald\u0131 ve g\xF6t\xFCrd\xFC"
+    endingTextEN: Security took him away

@@ -13,28 +13,42 @@ MonoBehaviour:
   m_Name: Taylandli
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Cherry Mintra
+  soulNameEN: Cherry Mintra
   baseSprite: {fileID: -9145218261645930192, guid: c125e25a2bbd9ad4ca127408d912866b, type: 3}
   fullBackstory: "Ge\xE7mi\u015F: Daha \xF6nce 2 kez reenkarne olmu\u015F ve \xF6nceki
     hayat\u0131nda Tayland'da ya\u015Fayan bir ladyboy.\n\r\n\xD6l\xFCm \u015Fekli:
     Silahla vurularak.\n\r\nSon s\xF6z\xFC: \"Dur, a\xE7\u0131klayabilirim.\""
+  fullBackstoryEN: 'Past: Reincarnated twice before; in the previous life, a ladyboy
+    living in Thailand.
+
+
+    Cause of death: Shot with a gun.
+
+
+    Last words:
+    "Wait, I can explain."'
   soulCoins: 3
   dialogueLines:
   - text: "Selam yak\u0131\u015F\u0131kl\u0131. "
+    textEN: Hey there, handsome.
     emotion: 0
     expression: {fileID: -9145218261645930192, guid: c125e25a2bbd9ad4ca127408d912866b, type: 3}
     voiceLine: {fileID: 8300000, guid: 358f60800a768804ea9dedfa67f39500, type: 3}
   - text: "Benim ad\u0131m Mintra, ama sen bana Mint diyebilirsinnn..."
+    textEN: My name is Mintra, but you can call me Mint...
     emotion: 4
     expression: {fileID: 7640727967155693895, guid: 13e164cae0fbc4c449d246b81f052fd0, type: 3}
     voiceLine: {fileID: 8300000, guid: ec30acddee39fd4489bf03ba66ca0b3a, type: 3}
   - text: "Eee, yak\u0131\u015F\u0131kl\u0131, bana verecek g\xFCzel bir kaderin
       var m\u0131? "
+    textEN: Sooo, handsome, got a nice fate for me?
     emotion: 1
     expression: {fileID: 8839445792002841089, guid: 75a39c67eaa6b9b4388302785a6b1358, type: 3}
     voiceLine: {fileID: 8300000, guid: 6476cebdc7e4a534d9375dfe153c6127, type: 3}
   optionA:
     lifeLabel: 8
     lifeDescription: "Rusya'da orta gelirli bir ailede do\u011F"
+    lifeDescriptionEN: Be born into a middle-income family in Russia
     coinCost: 3
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -46,9 +60,15 @@ MonoBehaviour:
       bir hata oldu\u011Funu fark eder. Hayat\u0131na s\u0131radan bir \u015Firket
       \xE7al\u0131\u015Fan\u0131 olarak devam eder ve 90'lar\u0131na kadar ya\u015Fay\u0131p
       ya\u015Fl\u0131l\u0131ktan hayata g\xF6zlerini yumar.)"
+    endingTextEN: Born as a girl in Russia, she lives an average life. At 15 she
+      is heavily influenced by the LGBTQ movement, feels like a boy, and decides
+      to transition. In his 30s he hits a midlife crisis and realizes it was a mistake.
+      Life goes on as an ordinary office worker, all the way into the 90s, until
+      passing away of old age.
   optionB:
     lifeLabel: 3
     lifeDescription: "Amerika'da Afro-Amerikan olarak do\u011F"
+    lifeDescriptionEN: Be born African-American in America
     coinCost: 0
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -58,3 +78,7 @@ MonoBehaviour:
       20'lerinde Ice Cube, Dr. Dre, Snoop Dogg, 2Pac gibi \xFCnl\xFClerle yak\u0131n
       arkada\u015F olur. 24 ya\u015F\u0131nda b\xFCy\xFCk bir \xE7ete sava\u015F\u0131
       patlak verir ve bu esnada vurularak hayata g\xF6zlerini yumar."
+    endingTextEN: Born a boy in Los Angeles, he gets into gang life at 14 and joins
+      the Crips (the Blues / West Side). In his 20s he becomes close friends with
+      celebrities like Ice Cube, Dr. Dre, Snoop Dogg and 2Pac. At 24 a huge gang
+      war breaks out, and he is shot and killed in the middle of it.

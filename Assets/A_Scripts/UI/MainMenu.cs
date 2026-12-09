@@ -1,26 +1,26 @@
+using DG.Tweening;
 using UnityEngine;
-using UnityEngine.SceneManagement; // Sahne geçişleri için gerekli
+using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
-    // Oyunu başlatmak için kullanılacak fonksiyon
     public void PlayGame()
     {
-        // "1" indexli sahneyi yükler. 
-        // Build Settings'ten oyun sahnesinin index'ini kontrol etmelisin.
+        Time.timeScale = 1f;
+        DOTween.KillAll();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 
-    // Oyundan çıkmak için kullanılacak fonksiyon
     public void QuitGame()
     {
-        Debug.Log("Oyundan çıkıldı!"); // Editörde çalıştığını anlamak için
-        Application.Quit(); // Derlenmiş oyunda uygulamayı kapatır
+        PlayerPrefs.Save();
+        Application.Quit();
     }
 
     public void ReturnToMainMenu()
     {
-        // Genelde ana menü Build Settings'te 0. sıradadır.
+        Time.timeScale = 1f;
+        DOTween.KillAll();
         SceneManager.LoadScene(0);
     }
 }

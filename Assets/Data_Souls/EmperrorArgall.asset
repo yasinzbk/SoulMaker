@@ -13,33 +13,52 @@ MonoBehaviour:
   m_Name: EmperrorArgall
   m_EditorClassIdentifier: Assembly-CSharp::SoulData
   soulName: Argall von Minos
+  soulNameEN: Argall von Minos
   baseSprite: {fileID: -7598041566568884402, guid: e2427d10fce4ec540a180466130b75b3, type: 3}
   fullBackstory: "Lakap: G\xFCneyin B\xFCy\xFCk \u0130mparatoru / Refah Getiren /
     Zulm\xFCn Habercisi\n\r\nGe\xE7mi\u015F: \xD6nceki hayat\u0131nda \xFClkesine
     ve halk\u0131na refah getirmi\u015F, fakat sava\u015Ft\u0131\u011F\u0131 \xFClkelere
     zulmetmi\u015F ve k\xF6lele\u015Ftirmi\u015F bir imparator.\n\r\n\xD6l\xFCm \u015Fekli:
     Suikast.\n\r\nSon s\xF6z\xFC: \"Sen de mi Br\xFCt\xFCs...\""
+  fullBackstoryEN: 'Aliases: Great Emperor of the South / Bringer of Prosperity /
+    Herald of Tyranny
+
+
+    Past: An emperor who brought prosperity to his country
+    and people in his previous life, but oppressed and enslaved the nations he waged
+    war on.
+
+
+    Cause of death: Assassination.
+
+
+    Last words: "Et tu, Brute..."'
   soulCoins: 17
   dialogueLines:
   - text: 'Merhaba. '
+    textEN: Greetings.
     emotion: 3
     expression: {fileID: -7598041566568884402, guid: e2427d10fce4ec540a180466130b75b3, type: 3}
     voiceLine: {fileID: 8300000, guid: cefa6f8689ede894aaa3a460b585f4b0, type: 3}
   - text: "Ben Y\xFCce \u0130mparator Argall von Minos."
+    textEN: I am the Exalted Emperor Argall von Minos.
     emotion: 0
     expression: {fileID: -8628307796927150301, guid: b8c2e6db68f7e3f4abc0dfccf65710ba, type: 3}
     voiceLine: {fileID: 8300000, guid: e0f4205387e592d4bb588f5694c99ece, type: 3}
   - text: 'Buraya reenkarne olmaya geldim. '
+    textEN: I have come here to be reincarnated.
     emotion: 0
     expression: {fileID: -912384778042573290, guid: 3af82b3b631456f4f9b1637e69b7a46a, type: 3}
     voiceLine: {fileID: 8300000, guid: d13bf35cd32d9f44f81bcf2c51df52f5, type: 3}
   - text: "Umar\u0131m do\u011Fru karar\u0131 verirsin."
+    textEN: I hope you make the right decision.
     emotion: 0
     expression: {fileID: 3938364124659942936, guid: 297ca39dfdadee442b555449fa15bfa8, type: 3}
     voiceLine: {fileID: 8300000, guid: 2ef85e87c765d0d4ca17277f6e95fb88, type: 3}
   optionA:
     lifeLabel: 17
     lifeDescription: "Soylu bir ailede yeniden do\u011F"
+    lifeDescriptionEN: Be reborn into a noble family
     coinCost: 17
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -48,10 +67,15 @@ MonoBehaviour:
       vard\u0131, ancak \xE7ok \xFC\u015Fenge\xE7 bir insand\u0131 ve potansiyelini
       heba etmekten ba\u015Fka bir \u015Fey yapmad\u0131. Sonucunda taht i\xE7in
       kavga eden karde\u015Fleri taraf\u0131ndan suikaste kurban gitti\u2026"
+    endingTextEN: "In the noble family he was born into, he had a chance to become
+      emperor again, but he was an incredibly lazy man and did nothing but waste
+      his potential. In the end he fell victim to an assassination by his siblings,
+      who were fighting over the throne\u2026"
   optionB:
     lifeLabel: 2
     lifeDescription: "\u0130mparatorluk alt\u0131nda y\xF6netilen kukla bir \xFClkede
       k\xF6le olarak do\u011F"
+    lifeDescriptionEN: Be born a slave in a puppet state ruled by the empire
     coinCost: 2
     bonusSoul: {fileID: 0}
     appearanceDayOffset: 0
@@ -67,3 +91,11 @@ MonoBehaviour:
       \xF6nc\xFCs\xFC olmu\u015Ftur. Bulundu\u011Fu d\xFCnyay\u0131 tamamen de\u011Fi\u015Fime
       s\xFCr\xFCkleyerek 80'lerinde emekli olmu\u015F ve huzurlu bir g\xF6l evinde
       hayata g\xF6zlerini yummu\u015Ftur."
+    endingTextEN: You might think this man, whose every day was torture from the
+      moment he was born a slave, would be crushed under his fate. But he stood up
+      to every hardship of his life, broke free of slavery, and built a revolutionary
+      army that overthrew the empire and declared a republic in his homeland. On
+      top of that, he not only brought prosperity to his country; having tasted tyranny
+      himself, he took an anti-war stance and led a great revolution of peace and
+      prosperity. Having changed his world completely, he retired in his 80s and
+      closed his eyes for the last time in a peaceful lake house.
