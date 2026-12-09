@@ -28,5 +28,28 @@ public static class DemoBuild
         if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded)
             EditorApplication.Exit(1);
     }
+
+    // itch.io tarayıcı sürümü. Batch: -buildTarget WebGL -executeMethod DemoBuild.BuildWeb
+    [MenuItem("Reenkarnasyon/Build Web (itch.io)")]
+    public static void BuildWeb()
+    {
+        string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+        const string webDir = "Builds/Reenkarnasyon_Web";
+        if (Directory.Exists(webDir)) Directory.Delete(webDir, true);
+        // itch.io sıkıştırma başlığı göndermiyor: sıkıştırmasız en güvenlisi
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+        PlayerSettings.WebGL.decompressionFallback = false;
+        var options = new BuildPlayerOptions
+        {
+            scenes = scenes,
+            locationPathName = webDir,
+            target = BuildTarget.WebGL,
+            options = BuildOptions.None
+        };
+        BuildReport report = BuildPipeline.BuildPlayer(options);
+        Debug.Log($"[DemoBuild] Web result: {report.summary.result}, size {report.summary.totalSize / (1024 * 1024)} MB, errors {report.summary.totalErrors}");
+        if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded)
+            EditorApplication.Exit(1);
+    }
 }
 #endif
