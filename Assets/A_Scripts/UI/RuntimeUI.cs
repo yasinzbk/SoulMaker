@@ -8,7 +8,8 @@ using UnityEngine.UI;
 // böylece oyunun taş buton / parşömen stiliyle uyumlu kalır.
 public static class RuntimeUI
 {
-    public static readonly Color TextDark = new Color(0.16f, 0.12f, 0.08f);
+    // Ana menü butonlarıyla aynı stil: beyaz yazı + siyah dış hat (outline materyali)
+    public static readonly Color TextDark = Color.white;
     public static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
 
     public static Canvas MakeCanvas(string name, int sortOrder, Transform parent = null)
@@ -63,6 +64,9 @@ public static class RuntimeUI
         var tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
         var font = DemoConfig.Get().font;
         if (font != null) tmp.font = font;
+        var mat = DemoConfig.Get().fontMaterial;
+        if (mat != null) tmp.fontSharedMaterial = mat;
+        tmp.fontStyle = FontStyles.Bold;
         tmp.text = text;
         tmp.fontSize = size;
         tmp.color = color ?? TextDark;

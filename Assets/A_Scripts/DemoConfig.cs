@@ -12,6 +12,8 @@ public class DemoConfig : ScriptableObject
 
     [Header("Arayüz Görselleri")]
     public TMP_FontAsset font;
+    public Material fontMaterial;  // OYNA/ÇIKIŞ butonlarındaki dış hatlı (outline) materyal
+    public Sprite roundedSprite;  // yuvarlak köşeli panel (tooltip, kristal sayacı)
     public Sprite buttonSprite;   // Panels_2 (taş buton)
     public Sprite panelSprite;    // Panels_1 (büyük panel)
     public Sprite slotSprite;     // envanter slotu

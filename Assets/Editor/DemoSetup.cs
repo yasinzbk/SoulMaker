@@ -303,6 +303,8 @@ public static class DemoSetup
         if (cfg.panelSprite == null) cfg.panelSprite = FindSprite("Panels_1");
         if (cfg.slotSprite == null) cfg.slotSprite = FindSprite("Panels_2");
         if (cfg.crystalSprite == null) cfg.crystalSprite = FindSprite("kristal_0");
+        cfg.fontMaterial = AssetDatabase.LoadAssetAtPath<Material>(OutlineMat);
+        cfg.roundedSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
         ImportTutorialImages();
         cfg.tutorialSoul = Tut("tut_soul") ?? cfg.tutorialSoul ?? FindSprite("angel-1_0");
         cfg.tutorialPillar = Tut("tut_judgement") ?? cfg.tutorialPillar ?? FindSprite("tablet-2_0");
@@ -367,7 +369,8 @@ public static class DemoSetup
         if (canvas != null)
         {
             var existing = canvas.Find("DemoTag");
-            var tag = existing != null ? existing.GetComponent<TextMeshProUGUI>() : MakeLabel(canvas, "DemoTag", "menu.demo", 64, new Color(0.95f, 0.8f, 0.3f));
+            var tag = existing != null ? existing.GetComponent<TextMeshProUGUI>() : MakeLabel(canvas, "DemoTag", "menu.demo", 64, Color.white);
+            Style(tag, Color.white);
             var rt = (RectTransform)tag.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1);
             rt.anchoredPosition = new Vector2(480, -560);
@@ -394,6 +397,7 @@ public static class DemoSetup
                 var tmp = b.GetComponentInChildren<TextMeshProUGUI>();
                 tmp.enableAutoSizing = true; tmp.fontSizeMin = 16; tmp.fontSizeMax = 30;
                 tmp.text = Loc.Get("game.buy");
+                Style(tmp, Color.white);
                 var img = b.GetComponent<Image>();
                 var btnSprite = FindSprite("Panels_2");
                 if (btnSprite != null) img.sprite = btnSprite;
@@ -415,9 +419,11 @@ public static class DemoSetup
         ArrowLabel(scene, "Canvas/BackstoryScreen/SAGAGit/rightARROW", "game.back");
         ArrowLabel(scene, "Canvas/ShopScreen/SOLaGit/leftARROW", "game.back");
         var shopScreen = Find(scene, "Canvas/ShopScreen");
-        if (shopScreen != null && shopScreen.Find("ShopTitle") == null)
+        var oldTitle = shopScreen != null ? shopScreen.Find("ShopTitle") : null;
+        if (oldTitle != null) Style(oldTitle.GetComponent<TextMeshProUGUI>(), Color.white);
+        if (shopScreen != null && oldTitle == null)
         {
-            var title = MakeLabel(shopScreen, "ShopTitle", "game.shoptitle", 90, new Color(0.25f, 0.16f, 0.08f));
+            var title = MakeLabel(shopScreen, "ShopTitle", "game.shoptitle", 90, Color.white);
             var rt = (RectTransform)title.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1);
             rt.anchoredPosition = new Vector2(0, -150);
@@ -425,14 +431,141 @@ public static class DemoSetup
             title.fontStyle = FontStyles.Bold;
         }
 
+        // Karakter görseli yargı butonuna göre hafif sağdaydı -> ortala
+        var soulImg = Find(scene, "Canvas/SoulScreen/SoulImage") as RectTransform;
+        if (soulImg != null) soulImg.anchoredPosition = new Vector2(-30, soulImg.anchoredPosition.y);
+
+        LayoutBackstory(scene);
+
+        // Sol üst kristal sayacı: parşömen yerine şeffaf panel (diyalog parşömeninin üstünde kağıt üstüne kağıt duruyordu)
+        var hud = Find(scene, "Canvas/IyilikCoin/Image");
+        if (hud != null)
+        {
+            var img = hud.GetComponent<Image>();
+            img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 0.4f;
+            img.color = new Color(0.04f, 0.03f, 0.03f, 0.5f);
+            EditorUtility.SetDirty(img);
+        }
+        var coinText = Find(scene, "Canvas/IyilikCoin/CoinText");
+        if (coinText != null) Style(coinText.GetComponent<TextMeshProUGUI>(), new Color(0.55f, 0.82f, 1f));
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    const string OutlineMat = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat";
+
+    // Ana menüdeki OYNA/ÇIKIŞ ile aynı görünüm: beyaz, kalın, siyah dış hatlı
+    static void Style(TextMeshProUGUI t, Color color)
+    {
+        if (t == null) return;
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(OutlineMat);
+        if (mat != null) t.fontSharedMaterial = mat;
+        t.color = color;
+        t.enableVertexGradient = false;
+        t.fontStyle = FontStyles.Bold;
+        EditorUtility.SetDirty(t);
+    }
+
+    // Kimlik ekranı: öğeler arka plan görselindeki çerçevelere (Background03, 1600x900) oturtulur.
+    // Kartın çocuğu yapılıp oransal anchor verildiği için her ekran oranında çizimle hizalı kalır.
+    static void LayoutBackstory(UnityEngine.SceneManagement.Scene scene)
+    {
+        var card = Find(scene, "Canvas/BackstoryScreen/Card") as RectTransform;
+        if (card == null) { Debug.LogWarning("[DemoSetup] Backstory kartı bulunamadı"); return; }
+        var cardImg = card.GetComponent<Image>();
+        if (cardImg != null) cardImg.preserveAspect = false;
+
+        // çizimdeki piksel kutusu (sol, üst, sağ, alt) -> anchor
+        void Fit(Transform t, float l, float top, float r, float bottom)
+        {
+            if (t == null) return;
+            var rt = (RectTransform)t;
+            rt.SetParent(card, true);
+            rt.localRotation = Quaternion.identity; rt.localScale = Vector3.one;
+            rt.anchorMin = new Vector2(l / 1600f, 1f - bottom / 900f);
+            rt.anchorMax = new Vector2(r / 1600f, 1f - top / 900f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            EditorUtility.SetDirty(rt);
+        }
+        Transform F(string n) => Find(scene, "Canvas/BackstoryScreen/" + n) ?? Find(scene, "Canvas/BackstoryScreen/Card/" + n);
+
+        // Portre: sol üstteki küçük altın çerçevenin içi
+        var icon = F("IconSoul");
+        Fit(icon, 356, 200, 534, 356);
+        if (icon != null) icon.GetComponent<Image>().preserveAspect = true;
+
+        // İsim: kıvrımlı çubuğun üstü
+        var name = F("NameOfSoul");
+        Fit(name, 560, 140, 985, 255);
+        if (name != null)
+        {
+            var t = name.GetComponent<TextMeshProUGUI>();
+            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 52;
+            t.alignment = TextAlignmentOptions.Bottom;
+            t.margin = Vector4.zero;
+            EditorUtility.SetDirty(t);
+        }
+
+        // Geçmiş metni: çubuğun altı
+        var detail = F("SoulDetailText");
+        Fit(detail, 565, 285, 1000, 690);
+        if (detail != null)
+        {
+            var t = detail.GetComponent<TextMeshProUGUI>();
+            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 30;
+            t.alignment = TextAlignmentOptions.TopLeft;
+            t.margin = Vector4.zero;
+            t.overflowMode = TextOverflowModes.Overflow;
+            EditorUtility.SetDirty(t);
+        }
+
+        // Kristal sayacı: parşömen yerine şeffaf yuvarlak panel (kağıt üstüne kağıt görünmesin)
+        var scroll = F("Image");
+        var crystal = F("CrystalIcon") ?? Find(scene, "Canvas/BackstoryScreen/Card/Image/CrystalIcon");
+        if (scroll != null && crystal != null)
+        {
+            Fit(scroll, 325, 595, 545, 740);
+            var img = scroll.GetComponent<Image>();
+            img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 0.4f;
+            img.color = new Color(0.04f, 0.03f, 0.03f, 0.55f);
+            img.preserveAspect = false;
+            EditorUtility.SetDirty(img);
+
+            var crt = (RectTransform)crystal;
+            crt.SetParent(scroll, true);
+            crt.localRotation = Quaternion.identity; crt.localScale = Vector3.one;
+            crt.anchorMin = new Vector2(0.06f, 0.1f); crt.anchorMax = new Vector2(0.42f, 0.9f);
+            crt.offsetMin = crt.offsetMax = Vector2.zero;
+            crystal.GetComponent<Image>().preserveAspect = true;
+            EditorUtility.SetDirty(crt);
+
+            var count = crystal.Find("CountCyrstal") as RectTransform;
+            if (count != null)
+            {
+                count.SetParent(scroll, true);
+                count.localRotation = Quaternion.identity; count.localScale = Vector3.one;
+                count.anchorMin = new Vector2(0.42f, 0f); count.anchorMax = new Vector2(0.96f, 1f);
+                count.offsetMin = count.offsetMax = Vector2.zero;
+                var t = count.GetComponent<TextMeshProUGUI>();
+                t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 96;
+                t.alignment = TextAlignmentOptions.Center;
+                t.margin = Vector4.zero;
+                Style(t, new Color(0.55f, 0.82f, 1f));
+            }
+        }
     }
 
     static void ArrowLabel(UnityEngine.SceneManagement.Scene scene, string arrowPath, string key)
     {
         var arrow = Find(scene, arrowPath);
-        if (arrow == null || arrow.Find("ArrowLabel") != null) return;
+        if (arrow == null) return;
+        var existingLabel = arrow.Find("ArrowLabel");
+        if (existingLabel != null) { Style(existingLabel.GetComponentInChildren<TextMeshProUGUI>(), Color.white); return; }
         var bg = new GameObject("ArrowLabel", typeof(RectTransform), typeof(Image));
         bg.transform.SetParent(arrow, false);
         var rt = (RectTransform)bg.transform;
@@ -445,7 +578,7 @@ public static class DemoSetup
         var label = MakeLabel(bg.transform, "Text", key, 30, new Color(1f, 0.95f, 0.8f));
         var lrt = (RectTransform)label.transform;
         lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one; lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-        label.fontStyle = FontStyles.Bold;
+        Style(label, Color.white);
     }
 
     static TextMeshProUGUI MakeLabel(Transform parent, string name, string key, float size, Color color)
@@ -459,6 +592,9 @@ public static class DemoSetup
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.raycastTarget = false;
         tmp.text = Loc.Get(key);
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(OutlineMat);
+        if (mat != null) tmp.fontSharedMaterial = mat;
+        tmp.fontStyle = FontStyles.Bold;
         go.AddComponent<LocalizedText>().key = key;
         return tmp;
     }

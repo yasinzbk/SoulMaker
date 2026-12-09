@@ -22,7 +22,7 @@ public class GameOverlay : MonoBehaviour
     Canvas canvas;
     Button settingsButton;
     RectTransform settingsRoot, settingsPanel, tutorialRoot, hintRoot, hotbarRoot, itemTooltip;
-    TextMeshProUGUI settingsTitle, hintText, tutTitle, tutBody, tutPage, itemTooltipText;
+    TextMeshProUGUI settingsTitle, hintText, tutTitle, tutBody, tutPage;
     Image tutImage;
     Button langButton, fullscreenButton, motionButton, resumeButton, howToButton, mainMenuButton, quitButton, tutPrev, tutNext;
     readonly List<(TextMeshProUGUI label, string key)> staticLabels = new List<(TextMeshProUGUI, string)>();
@@ -160,13 +160,7 @@ public class GameOverlay : MonoBehaviour
             AddTrigger(trig, EventTriggerType.PointerExit, HideItemTooltip);
         }
 
-        // Slot tooltip'i (şeffaf)
-        itemTooltip = RuntimeUI.MakeRect("ItemTooltip", canvas.transform);
-        RuntimeUI.Place(itemTooltip, new Vector2(0, 0), new Vector2(330, 250), new Vector2(520, 200));
-        itemTooltip.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.04f, 0.03f, 0.78f);
-        itemTooltipText = RuntimeUI.MakeText("Text", itemTooltip, "", 28, Color.white, TextAlignmentOptions.TopLeft);
-        RuntimeUI.Stretch(itemTooltipText.rectTransform, 16);
-        itemTooltip.gameObject.SetActive(false);
+        BuildItemCard(cfg);
 
         // --- İpucu baloncuğu ---
         hintRoot = RuntimeUI.MakeRect("Hint", canvas.transform);
@@ -268,6 +262,7 @@ public class GameOverlay : MonoBehaviour
         RuntimeUI.Place(tutImage.rectTransform, new Vector2(0, 0.5f), new Vector2(370, 10), new Vector2(520, 520));
 
         tutBody = RuntimeUI.MakeText("Body", panel, "", 36, null, TextAlignmentOptions.TopLeft);
+        tutBody.fontStyle = FontStyles.Normal;
         RuntimeUI.Place(tutBody.rectTransform, new Vector2(1, 0.5f), new Vector2(-440, 10), new Vector2(760, 520));
         tutBody.enableAutoSizing = true; tutBody.fontSizeMin = 22; tutBody.fontSizeMax = 38;
 
@@ -419,13 +414,115 @@ public class GameOverlay : MonoBehaviour
     void ShowItemTooltip(int index)
     {
         if (flow == null || index >= flow.OwnedItems.Count) return;
-        var item = flow.OwnedItems[index];
-        itemTooltipText.text = $"<b>{item.DisplayName}</b>\n<size=24>{item.Description}</size>";
-        itemTooltip.gameObject.SetActive(true);
+        ShowItemCard(flow.OwnedItems[index], (RectTransform)slotIcons[index].transform.parent);
     }
 
-    void HideItemTooltip()
+    void HideItemTooltip() => HideItemCard();
+
+    // =============== EŞYA KARTI (market + envanter ortak) ===============
+    // Eşyanın sağ üstünde açılan konuşma balonu: başlık, çizgi, açıklama, sağ altta fiyat + kristal.
+    void BuildItemCard(DemoConfig cfg)
     {
-        if (itemTooltip != null) itemTooltip.gameObject.SetActive(false);
+        itemTooltip = RuntimeUI.MakeRect("ItemCard", canvas.transform);
+        itemTooltip.anchorMin = itemTooltip.anchorMax = new Vector2(0.5f, 0.5f);
+        itemTooltip.pivot = Vector2.zero;
+        itemTooltip.sizeDelta = new Vector2(CardWidth, 200);
+        var bg = itemTooltip.gameObject.AddComponent<Image>();
+        bg.sprite = cfg.roundedSprite; bg.type = Image.Type.Sliced; bg.pixelsPerUnitMultiplier = 0.35f;
+        bg.color = new Color(0.04f, 0.03f, 0.03f, 0.72f);
+        bg.raycastTarget = false;
+        var vl = itemTooltip.gameObject.AddComponent<VerticalLayoutGroup>();
+        vl.padding = new RectOffset(26, 26, 18, 18); vl.spacing = 8;
+        vl.childControlWidth = vl.childControlHeight = true;
+        vl.childForceExpandWidth = true; vl.childForceExpandHeight = false;
+        var fit = itemTooltip.gameObject.AddComponent<ContentSizeFitter>();
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        // Balon kuyruğu (eşyaya bakan köşe)
+        tail = RuntimeUI.MakeImage("Tail", itemTooltip, null, bg.color);
+        tail.raycastTarget = false;
+        tail.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        tail.rectTransform.sizeDelta = new Vector2(26, 26);
+        tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+
+        cardTitle = RuntimeUI.MakeText("Title", itemTooltip, "", 40, Color.white, TextAlignmentOptions.Left);
+        var line = RuntimeUI.MakeImage("Line", itemTooltip, null, new Color(1f, 1f, 1f, 0.85f));
+        line.raycastTarget = false;
+        var le = line.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 4; le.minHeight = 4;
+        cardDesc = RuntimeUI.MakeText("Desc", itemTooltip, "", 31, new Color(1f, 0.96f, 0.88f), TextAlignmentOptions.TopLeft);
+        cardDesc.fontStyle = FontStyles.Normal;
+
+        // Fiyat kutusu (sağ alt)
+        var row = RuntimeUI.MakeRect("PriceRow", itemTooltip);
+        row.gameObject.AddComponent<LayoutElement>().preferredHeight = 58;
+        var box = RuntimeUI.MakeImage("PriceBox", row, cfg.roundedSprite, new Color(1f, 1f, 1f, 0.12f));
+        box.type = Image.Type.Sliced; box.pixelsPerUnitMultiplier = 0.6f; box.raycastTarget = false;
+        box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(1, 0.5f);
+        box.rectTransform.pivot = new Vector2(1, 0.5f);
+        box.rectTransform.anchoredPosition = Vector2.zero;
+        box.rectTransform.sizeDelta = new Vector2(120, 56);
+        cardPrice = RuntimeUI.MakeText("Price", box.transform, "", 36, new Color(0.45f, 0.75f, 1f), TextAlignmentOptions.Right);
+        cardPrice.rectTransform.anchorMin = Vector2.zero; cardPrice.rectTransform.anchorMax = new Vector2(0.55f, 1);
+        cardPrice.rectTransform.offsetMin = Vector2.zero; cardPrice.rectTransform.offsetMax = Vector2.zero;
+        var crystal = RuntimeUI.MakeImage("Crystal", box.transform, cfg.crystalSprite);
+        crystal.preserveAspect = true; crystal.raycastTarget = false;
+        crystal.rectTransform.anchorMin = new Vector2(0.58f, 0.1f); crystal.rectTransform.anchorMax = new Vector2(0.95f, 0.9f);
+        crystal.rectTransform.offsetMin = Vector2.zero; crystal.rectTransform.offsetMax = Vector2.zero;
+
+        var group = itemTooltip.gameObject.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false; group.interactable = false;
+        itemTooltip.gameObject.SetActive(false);
+    }
+
+    const float CardWidth = 580f;
+    Image tail;
+    TextMeshProUGUI cardTitle, cardDesc, cardPrice;
+
+    public static void ShowItemCard(ShopItemData item, RectTransform anchor)
+    {
+        if (instance == null || item == null || anchor == null) return;
+        instance.ShowCard(item, anchor);
+    }
+
+    public static void HideItemCard()
+    {
+        if (instance != null && instance.itemTooltip != null) instance.itemTooltip.gameObject.SetActive(false);
+    }
+
+    void ShowCard(ShopItemData item, RectTransform anchor)
+    {
+        cardTitle.text = Loc.Upper(item.DisplayName);
+        cardDesc.text = item.Description;
+        cardPrice.text = item.price.ToString();
+        itemTooltip.gameObject.SetActive(true);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(itemTooltip);
+
+        // Eşyanın sağ üst köşesini bu canvas'ın koordinatlarına çevir
+        var srcCanvas = anchor.GetComponentInParent<Canvas>();
+        Camera cam = srcCanvas != null && srcCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? srcCanvas.worldCamera : null;
+        var corners = new Vector3[4];
+        anchor.GetWorldCorners(corners); // 0 sol-alt, 1 sol-üst, 2 sağ-üst, 3 sağ-alt
+        var root = (RectTransform)canvas.transform;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, RectTransformUtility.WorldToScreenPoint(cam, corners[2]), null, out var topRight);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, RectTransformUtility.WorldToScreenPoint(cam, corners[1]), null, out var topLeft);
+
+        Vector2 size = itemTooltip.rect.size;
+        Vector2 half = root.rect.size * 0.5f;
+        const float gap = 22f;
+        // Sağa sığmıyorsa sol üste aç
+        bool flip = topRight.x + gap + size.x > half.x - 10;
+        Vector2 basePt = flip ? topLeft : topRight;
+        itemTooltip.pivot = flip ? new Vector2(1, 0) : Vector2.zero;
+        float x = flip ? basePt.x - gap : basePt.x + gap;
+        float y = Mathf.Min(basePt.y + gap * 0.5f, half.y - 10 - size.y);
+        itemTooltip.anchoredPosition = new Vector2(x, y);
+        float tailY = Mathf.Clamp(basePt.y - y, 18f, size.y - 18f);
+        tail.rectTransform.anchorMin = tail.rectTransform.anchorMax = new Vector2(flip ? 1 : 0, 0);
+        tail.rectTransform.anchoredPosition = new Vector2(0, tailY);
+
+        itemTooltip.DOKill();
+        var g = itemTooltip.GetComponent<CanvasGroup>();
+        g.alpha = 0f;
+        g.DOFade(1f, 0.12f).SetUpdate(true).SetTarget(itemTooltip);
     }
 }

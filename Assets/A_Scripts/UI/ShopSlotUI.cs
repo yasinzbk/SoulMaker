@@ -112,7 +112,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             idleTween?.Pause();
             transform.DOScale(1.08f, 0.2f).SetEase(Ease.OutBack);
         }
-        myManager.ShowTooltip(myItem); // Satılmış olsa da ne işe yaradığı görünsün
+        myManager.ShowTooltip(myItem, itemIcon != null ? itemIcon.rectTransform : (RectTransform)transform); // Satılmış olsa da ne işe yaradığı görünsün
     }
 
     public void OnPointerExit(PointerEventData eventData)

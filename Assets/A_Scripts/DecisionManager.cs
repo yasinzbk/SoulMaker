@@ -57,6 +57,7 @@ public class DecisionManager : MonoBehaviour
     private Tween idleTweenB;
     [SerializeField] private float idleAmount = 15f; // Sallanma mesafesi
     [SerializeField] private float idleDuration = 2f; // Sallanma hızı
+    [SerializeField] private float columnX = 28f; // Sütun görseli sola kaçık çizildiği için butonu ekran ortasına getiren kaydırma
 
     private void Awake()
     {
@@ -74,7 +75,7 @@ public class DecisionManager : MonoBehaviour
         decisionUIRoot.SetActive(false);
         //scrollsRoot.SetActive(false);
         //descriptionPanel.SetActive(false);
-        //columnRect.anchoredPosition = new Vector2(0, -1000f); // Ekranın altında
+        //columnRect.anchoredPosition = new Vector2(columnX, -1000f); // Ekranın altında
     }
 
     private void ResetJudgementUI()
@@ -83,7 +84,7 @@ public class DecisionManager : MonoBehaviour
         idleTweenB?.Kill();
 
         // Sütunu ekranın altına gönder
-        columnRect.anchoredPosition = new Vector2(0, -1000f);
+        columnRect.anchoredPosition = new Vector2(columnX, -1000f);
         scrollsRoot.SetActive(false);
         columnImage.sprite = columnSprite;
         shinyEffectTransform.gameObject.SetActive(true);
@@ -123,7 +124,7 @@ public class DecisionManager : MonoBehaviour
 
         // Animasyon 1: Sütun aşağıdan titreyerek yukarı çıkar
         // (OutBack veya OutElastic bounce hissi için iyidir)
-        columnRect.DOAnchorPos(new Vector2(0, columnEnterY), 1.5f).SetEase(Ease.OutBounce).OnComplete(() =>
+        columnRect.DOAnchorPos(new Vector2(columnX, columnEnterY), 1.5f).SetEase(Ease.OutBounce).OnComplete(() =>
         {
             // Animasyon tamamlandığında sütun bir kez daha "shake" yapsın (vurgu için)
             columnRect.DOShakePosition(0.3f, 8f, 7, 90f, false, true);

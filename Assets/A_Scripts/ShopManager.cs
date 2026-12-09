@@ -30,17 +30,7 @@ public class ShopManager : MonoBehaviour
         shopPanel.gameObject.SetActive(false);
         tooltipPanel.SetActive(false);
 
-        // Tooltip yarı şeffaf olsun (geri bildirim)
-        var bg = tooltipPanel.GetComponent<Image>();
-        if (bg != null) bg.color = new Color(0.08f, 0.06f, 0.05f, 0.75f);
-        foreach (var t in new[] { tooltipItemName, tooltipDescription })
-        {
-            if (t == null) continue;
-            t.enableVertexGradient = false; // turuncu degrade koyu zeminde okunmuyordu
-            t.color = Color.white;
-            t.fontStyle &= ~FontStyles.UpperCase;
-        }
-        if (tooltipDescription != null) { tooltipDescription.alignment = TextAlignmentOptions.Center; tooltipDescription.margin = new Vector4(340, 150, 760, 20); }
+        // Eşya bilgisi artık GameOverlay'deki ortak kartta (eşyanın sağ üstünde) gösteriliyor
 
         GenerateDailyItems();
     }
@@ -109,22 +99,13 @@ public class ShopManager : MonoBehaviour
     }
 
     // --- TOOLTIP ---
-    public void ShowTooltip(ShopItemData item)
+    public void ShowTooltip(ShopItemData item, RectTransform anchor)
     {
-        tooltipItemName.text = Loc.Upper(item.DisplayName);
-        tooltipDescription.text = item.Description;
-        tooltipPrice.text = item.price.ToString();
-        if (tooltipIcon != null) { tooltipIcon.sprite = item.itemIcon; tooltipIcon.preserveAspect = true; }
-
-        tooltipPanel.SetActive(true);
-        tooltipPanel.transform.DOKill();
-        tooltipPanel.transform.localScale = new Vector3(1, 0.85f, 1);
-        tooltipPanel.transform.DOScale(1f, 0.15f).SetEase(Ease.OutQuad);
+        GameOverlay.ShowItemCard(item, anchor);
     }
 
     public void HideTooltip()
     {
-        tooltipPanel.transform.DOKill();
-        tooltipPanel.SetActive(false);
+        GameOverlay.HideItemCard();
     }
 }
