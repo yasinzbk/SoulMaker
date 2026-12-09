@@ -9,7 +9,7 @@ using UnityEngine;
 // Batch: Unity.exe -batchmode -quit -projectPath <p> -executeMethod DemoBuild.BuildWindows
 public static class DemoBuild
 {
-    const string OutDir = "Builds/Windows";
+    const string OutDir = "Builds/Reenkarnasyon_Demo";
 
     [MenuItem("Reenkarnasyon/Build Windows Demo")]
     public static void BuildWindows()
